@@ -1,10 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { decode, encode, validate, kinds } from "../src/lib/document.mjs";
-import { composeDocument, render } from "../src/lib/compose.mjs";
-import { figures, parameters } from "../src/figures/catalog.mjs";
-import { experiment } from "../src/figures/playback/model.mjs";
+import {
+  decode,
+  encode,
+  validate,
+  kinds,
+} from "../src/content-engine/document.mjs";
+import { composeDocument, render } from "../src/content-engine/compose.mjs";
+import { figures, parameters } from "../src/contracts/figures.mjs";
+import { experiment } from "../src/graphics/figures/playback/model.mjs";
 const file = "work/any-title.md";
 const fig = (type, id, params = {}) => ({ type, id, text: "", params });
 const doc = (blocks) => ({
@@ -21,7 +26,10 @@ test("each allowed figure has an editor entry, static view and browser module", 
     for (const basename of ["View.astro", "mount.js"])
       assert.ok(
         existsSync(
-          new URL("../src/figures/" + id + "/" + basename, import.meta.url),
+          new URL(
+            "../src/graphics/figures/" + id + "/" + basename,
+            import.meta.url,
+          ),
         ),
       );
   }

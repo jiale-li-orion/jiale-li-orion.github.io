@@ -1,11 +1,11 @@
 ---
-import { figures } from "../figures/catalog.mjs";
-const views = import.meta.glob("../figures/*/View.astro", {
+import { figures } from "../contracts/figures.mjs";
+const views = import.meta.glob("./figures/*/View.astro", {
   eager: true,
   import: "default",
 });
 const { part, t } = Astro.props;
-const View = views["../figures/" + part.type + "/View.astro"];
+const View = views["./figures/" + part.type + "/View.astro"];
 if (!Object.hasOwn(figures, part.type) || !View)
   throw Error("Unregistered figure " + part.type);
 ---

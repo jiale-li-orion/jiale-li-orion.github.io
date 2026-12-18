@@ -1,7 +1,7 @@
 ---
-import { volumes } from "../lib/catalog.mjs";
-import { engraving } from "../lib/engraving.mjs";
-import { site, sections } from "../lib/content.mjs";
+import { volumes } from "../content-engine/catalog.mjs";
+import { engraving } from "../graphics/engraving.mjs";
+import { site, sections } from "../content-engine/content.mjs";
 const { id, href, zh, t, back = false } = Astro.props;
 const label = sections[id][Number(zh)],
   n = volumes[id].cover;

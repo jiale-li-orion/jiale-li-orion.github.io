@@ -1,7 +1,12 @@
-import { render } from "../src/lib/compose.mjs";
+import { render } from "../src/content-engine/compose.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decode, encode, templates, validate } from "../src/lib/document.mjs";
+import {
+  decode,
+  encode,
+  templates,
+  validate,
+} from "../src/content-engine/document.mjs";
 const file = "notes/example.md";
 const doc = () => ({
   status: "draft",

@@ -1,3 +1,4 @@
+import { observeFrames } from "../../../runtime/frames.js";
 export default function mount(root, state, lang) {
   let spaceTime = state.time ?? 0;
   const cn = lang(false, true);
@@ -9,16 +10,11 @@ export default function mount(root, state, lang) {
     blue = "#1e46ed";
   let w,
     h,
-    inView = true,
-    dead = false,
-    raf = 0,
-    last = 0,
     turn = 0,
     tilt = 0,
     target = 0,
     targetY = 0,
     drag = null;
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function dot(x, y, r, c) {
     g.beginPath();
     g.arc(x, y, r, 0, TAU);
@@ -262,35 +258,15 @@ export default function mount(root, state, lang) {
       false,
     );
   }
-  function frame(n) {
-    if (dead || !inView || document.hidden) {
-      raf = 0;
-      return;
+  const { wake, stop } = observeFrames(canvas, (delta, slow) => {
+    spaceTime += delta * (slow ? 0.00016 : 0.001);
+    turn += (target - turn) * 0.115;
+    tilt += (targetY - tilt) * 0.11;
+    if (!drag) {
+      target *= 0.994;
+      targetY *= 0.985;
     }
-    const slow = reducedMotion.matches,
-      delta = Math.min(50, n - last);
-    if (delta >= (slow ? 60 : 15.8)) {
-      last = n;
-      spaceTime += delta * (slow ? 0.00016 : 0.001);
-      turn += (target - turn) * 0.115;
-      tilt += (targetY - tilt) * 0.11;
-      if (!drag) {
-        target *= 0.994;
-        targetY *= 0.985;
-      }
-      paint(spaceTime);
-    }
-    raf = requestAnimationFrame(frame);
-  }
-  function wake() {
-    if (!raf && !dead) {
-      last = performance.now() - 20;
-      raf = requestAnimationFrame(frame);
-    }
-  }
-  const observer = new IntersectionObserver(([e]) => {
-    inView = e.isIntersecting;
-    if (inView) wake();
+    paint(spaceTime);
   });
   const resize = new ResizeObserver(() => {
     w = canvas.clientWidth;
@@ -300,7 +276,6 @@ export default function mount(root, state, lang) {
     canvas.height = Math.round(h * d);
     wake();
   });
-  observer.observe(canvas);
   resize.observe(canvas);
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
@@ -334,13 +309,9 @@ export default function mount(root, state, lang) {
       );
     }
   };
-  document.addEventListener("visibilitychange", wake);
   return () => {
     state.time = spaceTime;
-    dead = true;
     resize.disconnect();
-    observer.disconnect();
-    cancelAnimationFrame(raf);
-    document.removeEventListener("visibilitychange", wake);
+    stop();
   };
 }

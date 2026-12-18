@@ -1,6 +1,6 @@
 import { md, esc } from "./markup.mjs";
 import { present } from "./document.mjs";
-import { figures, isFigure, parameters } from "../figures/catalog.mjs";
+import { figures, isFigure, parameters } from "../contracts/figures.mjs";
 import math from "katex";
 import hljs from "highlight.js/lib/common";
 const paragraphs = (t, ref = "") =>

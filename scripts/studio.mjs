@@ -1,5 +1,5 @@
-import { volumes } from "../src/lib/catalog.mjs";
-import { figures } from "../src/figures/catalog.mjs";
+import { volumes } from "../src/content-engine/catalog.mjs";
+import { figures } from "../src/contracts/figures.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ import {
   templates,
   kinds,
   local,
-} from "../src/lib/document.mjs";
+} from "../src/content-engine/document.mjs";
 import {
   build,
   list,

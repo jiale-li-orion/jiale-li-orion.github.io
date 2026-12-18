@@ -1,5 +1,5 @@
 import { volumeIds } from "./catalog.mjs";
-import { figures, isFigure, checkFigures } from "../figures/catalog.mjs";
+import { figures, isFigure, checkFigures } from "../contracts/figures.mjs";
 import { importSection } from "./legacy.mjs";
 import { parse, parseDocument, stringify } from "yaml";
 import { md } from "./markup.mjs";

@@ -1,5 +1,5 @@
-import { render } from "../lib/compose.mjs";
-import { items } from "../lib/content.mjs";
+import { render } from "../content-engine/compose.mjs";
+import { items } from "../content-engine/content.mjs";
 function plain(html) {
   return html
     .replace(/<[^>]*>/g, " ")

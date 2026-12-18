@@ -1,6 +1,8 @@
 ---
-import { site, timeline } from "../lib/content.mjs";
-import { dateLabel } from "../lib/chronology.mjs";
+import { site, events, items } from "../content-engine/content.mjs";
+import { visibleTimeline } from "../knowledge/timeline.mjs";
+const timeline = visibleTimeline(events, items);
+import { dateLabel } from "../content-engine/chronology.mjs";
 const { zh, href, t, tr, page, name } = Astro.props;
 ---
 

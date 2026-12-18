@@ -1,4 +1,4 @@
-import { $, lang } from "./ui.js";
+import { $, lang } from "../runtime/ui.js";
 let index;
 export function setupSearch() {
   const dialog = $("#finder"),

@@ -44,10 +44,7 @@ export const items = ["work", "notes"]
   })
   .filter((a) => preview || a.status === "public")
   .sort((a, b) => newest(a, b) || a.path.localeCompare(b.path));
-const visible = new Set(items.map((a) => a.path));
-export const timeline = load("timeline.yml")
-  .filter((e) => !e.path || visible.has(e.path))
-  .sort(newest);
+export const events = load("timeline.yml");
 export function paths() {
   return ["", "zh/"].flatMap((pre) =>
     ["", ...Object.keys(sections), ...items.map((a) => a.path)].map((p) => ({

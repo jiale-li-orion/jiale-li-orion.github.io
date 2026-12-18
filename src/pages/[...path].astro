@@ -1,14 +1,14 @@
 ---
 import "katex/dist/katex.min.css";
-import "../styles/site.css";
-import "../styles/reader.css";
+import "../design-system/site.css";
+import "../reading/reader.css";
 
 import "highlight.js/styles/github.css";
 import { ClientRouter } from "astro:transitions";
-import Header from "../components/Header.astro";
-import Library from "../components/Library.astro";
-import Article from "../components/Article.astro";
-import Profile from "../components/Profile.astro";
+import Header from "../scene/Header.astro";
+import Library from "../library/Library.astro";
+import Article from "../reading/Article.astro";
+import Profile from "../profile/Profile.astro";
 import {
   site,
   items,
@@ -16,7 +16,7 @@ import {
   sections,
   local,
   preview,
-} from "../lib/content.mjs";
+} from "../content-engine/content.mjs";
 export function getStaticPaths() {
   return paths();
 }
@@ -86,7 +86,7 @@ const index = items.filter((i) => i.section === page);
       <section id="results"></section>
     </dialog>
     <script>
-      import "../lib/interface.js";
+      import "../scene/interface.js";
     </script>
   </body>
 </html>

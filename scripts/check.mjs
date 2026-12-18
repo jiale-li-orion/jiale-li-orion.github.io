@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { items, preview } from "../src/lib/content.mjs";
+import { items, preview } from "../src/content-engine/content.mjs";
 const out = preview ? ".local/preview" : "dist";
 const refs = new Set();
 const pages = fs

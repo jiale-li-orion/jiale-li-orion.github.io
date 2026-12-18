@@ -1,11 +1,11 @@
 ---
-import { site, items } from "../lib/content.mjs";
-import { dateLabel } from "../lib/chronology.mjs";
-import Figure from "./Figure.astro";
-import { figures } from "../figures/catalog.mjs";
+import { site, items } from "../content-engine/content.mjs";
+import { dateLabel } from "../content-engine/chronology.mjs";
+import Figure from "../graphics/Figure.astro";
+import { figures } from "../contracts/figures.mjs";
 import Book from "./Book.astro";
 const { page, index, name, href, zh, t, tr } = Astro.props;
-import { volumeIds } from "../lib/catalog.mjs";
+import { volumeIds } from "../content-engine/catalog.mjs";
 const shelves = volumeIds.map((id) => ({
   id,
   first: items.find((a) => a.section === id),

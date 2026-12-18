@@ -1,7 +1,7 @@
 ---
-import { sections, site } from "../lib/content.mjs";
-import { pages } from "../lib/catalog.mjs";
-import ReaderTools from "./ReaderTools.astro";
+import { sections, site } from "../content-engine/content.mjs";
+import { pages } from "../content-engine/catalog.mjs";
+import ReaderTools from "../reading/ReaderTools.astro";
 import mark from "../../public/mark.svg?raw";
 const { item, page, p, title, name, href, zh, t } = Astro.props;
 ---

@@ -1,4 +1,4 @@
-import { items, site } from "../lib/content.mjs";
+import { items, site } from "../content-engine/content.mjs";
 export const GET = ({ site: url }) => {
   const esc = (s) =>
     String(s || "")

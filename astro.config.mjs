@@ -5,6 +5,10 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: { inlineStylesheets: "never" },
   vite: {
-    server: { fs: { deny: [".env", ".env.*", "**/.git/**", "**/content/**"] } },
+    server: {
+      fs: {
+        deny: [".env", ".env.*", "**/.git/**", "**/.local/**", "**/content/**"],
+      },
+    },
   },
 });

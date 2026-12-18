@@ -1,7 +1,7 @@
 ---
 import DocumentBody from "./DocumentBody.astro";
-import { composeDocument } from "../lib/compose.mjs";
-import { dateLabel } from "../lib/chronology.mjs";
+import { composeDocument } from "../content-engine/compose.mjs";
+import { dateLabel } from "../content-engine/chronology.mjs";
 const { item, index, zh, name, title, href, t, tr } = Astro.props;
 const next =
   index.length > 1 ? index[(index.indexOf(item) + 1) % index.length] : null;

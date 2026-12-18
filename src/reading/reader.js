@@ -1,4 +1,4 @@
-import { $, $$, lang, reduced } from "./ui.js";
+import { $, $$, lang, reduced } from "../runtime/ui.js";
 let focus = false;
 const prefs = Object.assign(
   { size: 20, spacing: 1.78, sans: false },

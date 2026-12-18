@@ -1,4 +1,5 @@
 ---
+import { loadAppearance } from "../design-system/load.mjs";
 import "katex/dist/katex.min.css";
 import "../design-system/site.css";
 import "../reading/reader.css";
@@ -20,6 +21,7 @@ import {
 export function getStaticPaths() {
   return paths();
 }
+const appearance = loadAppearance();
 const { zh, p } = Astro.props,
   t = (e, c) => (zh ? c : e),
   tr = (a, key) => local(a, key, zh);
@@ -59,6 +61,12 @@ const index = items.filter((i) => i.section === page);
     <ClientRouter fallback="swap" />
   </head>
   <body class:list={[{ article: !!item }]} data-page={page}>
+    <style
+      is:inline
+      id="appearance"
+      data-values={JSON.stringify(appearance.values)}
+      set:html={appearance.css}
+    ></style>
     <a class="skip" href="#main">
       {t("Skip to content", "跳至正文")}
     </a>

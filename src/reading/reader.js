@@ -1,7 +1,8 @@
+import { appearance } from "../runtime/appearance.js";
 import { $, $$, lang, reduced } from "../runtime/ui.js";
 let focus = false;
 const prefs = Object.assign(
-  { size: 20, spacing: 1.78, sans: false },
+  { size: appearance().reader, spacing: appearance().spacing, sans: false },
   (() => {
     try {
       return JSON.parse(localStorage.getItem("orion.study.type")) || {};
@@ -21,7 +22,7 @@ function pinText(fn) {
     scrollBy(0, anchor.getBoundingClientRect().top - top);
   track();
 }
-function applyType() {
+function applyType(save = false) {
   const page = document.documentElement;
   page.style.setProperty("--reader", prefs.size + "px");
   page.style.setProperty("--spacing", prefs.spacing);
@@ -48,7 +49,7 @@ function applyType() {
       : "M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5",
   );
   try {
-    localStorage.setItem("orion.study.type", JSON.stringify(prefs));
+    if (save) localStorage.setItem("orion.study.type", JSON.stringify(prefs));
   } catch {}
 }
 export function panel(show) {
@@ -80,7 +81,7 @@ export function setupRead() {
     $("#" + id).onclick = () =>
       pinText(() => {
         fn();
-        applyType();
+        applyType(true);
       });
   }
   $$(".toc button").forEach(

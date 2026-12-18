@@ -1,4 +1,4 @@
-export function observeFrames(element, draw) {
+export function observeFrames(element, draw, interval = () => 15.8) {
   let dead = false,
     inView = false,
     raf = 0,
@@ -11,7 +11,10 @@ export function observeFrames(element, draw) {
     }
     const slow = reducedMotion.matches,
       elapsed = last === null ? 0 : n - last;
-    if (last === null || elapsed >= (slow ? 60 : 15.8)) {
+    if (
+      last === null ||
+      elapsed >= (slow ? Math.max(60, interval()) : interval())
+    ) {
       last = n;
       draw(Math.min(50, elapsed), slow);
     }

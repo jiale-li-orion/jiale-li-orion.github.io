@@ -25,7 +25,7 @@ function mount() {
   restorePosition(reading);
   reading = null;
   track();
-  animate();
+  animate(motion);
   motion = null;
 }
 document.addEventListener("astro:before-swap", prepare);

@@ -1,3 +1,4 @@
+import { loadAppearance } from "../src/design-system/load.mjs";
 import { syncMain } from "./sync.mjs";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -90,7 +91,10 @@ export function digest(dir) {
 }
 function sourceHash() {
   return hash(
-    JSON.stringify(list().map((f) => [f, hash(fs.readFileSync(safe(f)))])),
+    JSON.stringify([
+      loadAppearance().values,
+      list().map((f) => [f, hash(fs.readFileSync(safe(f)))]),
+    ]),
   );
 }
 function ensureRepos() {

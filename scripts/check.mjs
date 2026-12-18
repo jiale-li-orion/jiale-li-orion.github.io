@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { items, preview } from "../src/content-engine/content.mjs";
-const out = preview ? ".local/preview" : "dist";
+const out =
+  process.env.ORION_PROOF === "1"
+    ? ".local/atelier-data/proof"
+    : preview
+      ? ".local/preview"
+      : "dist";
 const refs = new Set();
 const pages = fs
   .readdirSync(out, { recursive: true })

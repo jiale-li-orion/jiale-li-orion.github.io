@@ -1,3 +1,5 @@
+import { controlPoints } from "./trajectory.mjs";
+import { appearance } from "../../../runtime/appearance.js";
 import { observeFrames } from "../../../runtime/frames.js";
 export default function mount(root, state, lang) {
   let spaceTime = state.time ?? 0;
@@ -6,8 +8,9 @@ export default function mount(root, state, lang) {
   const g = canvas.getContext("2d");
   if (!g) return;
   const { sin, cos, PI, abs } = Math,
-    TAU = 2 * PI,
-    blue = "#1e46ed";
+    TAU = 2 * PI;
+  let opt = appearance(),
+    blue = opt.trail;
   let w,
     h,
     turn = 0,
@@ -23,8 +26,14 @@ export default function mount(root, state, lang) {
   }
   function glow(x, y, r, alpha) {
     const grad = g.createRadialGradient(x, y, 1, x, y, r);
-    grad.addColorStop(0, "rgba(37,75,253," + alpha + ")");
-    grad.addColorStop(1, "rgba(37,75,253,0)");
+    grad.addColorStop(
+      0,
+      blue +
+        Math.round(alpha * 255)
+          .toString(16)
+          .padStart(2, "0"),
+    );
+    grad.addColorStop(1, blue + "00");
     dot(x, y, r, grad);
   }
   function pen(c, width, opacity = 1) {
@@ -39,12 +48,13 @@ export default function mount(root, state, lang) {
   }
   // Orthographic projection of a rotating surface. Depth determines the ink of each line.
   function shell(x, y, a, b, axis, s, t) {
-    const c = s === 1 ? "#234af2" : "#475971";
-    const roll = s * 0.45 * t + turn * 1.45;
+    const c = s === 1 ? opt.machine : opt.human;
+    const roll = s * 0.45 * t + turn * 1.45 + (opt.yaw * PI) / 180;
     const lean = s * 0.44 + 0.32 * sin(t * 0.71 + s * 2.3) + turn * 0.35;
     const l = sin(lean),
       k = cos(lean);
-    const bank = 0.32 * sin(t * 0.59 + s) + tilt * 0.43;
+    const bank =
+      0.32 * sin(t * 0.59 + s) + tilt * 0.43 + (opt.pitch * PI) / 180;
     const m = cos(bank),
       n = sin(bank);
     const phase = t * (s === 1 ? 1.05 : 0.81);
@@ -64,8 +74,8 @@ export default function mount(root, state, lang) {
         const envelope =
           cu *
           (1 +
-            0.077 * cu * sin(3 * v + u * 3 + phase) +
-            0.045 * sin(2 * v - u * 2 - phase * 0.9));
+            (opt.curve / 100) * 0.077 * cu * sin(3 * v + u * 3 + phase) +
+            (opt.curve / 100) * 0.045 * sin(2 * v - u * 2 - phase * 0.9));
         const p = v + roll + 0.75 * su + 0.28 * sin(phase - u * 3);
         const X = a * su,
           Y = b * (envelope * cos(p) + 0.128 * cu * sin(2 * u + phase)),
@@ -93,7 +103,11 @@ export default function mount(root, state, lang) {
         }
       }
       groups.forEach((p, i) => {
-        pen(c, weight, [0.19, 0.42, 0.76][i]);
+        pen(
+          c,
+          (weight * opt.stroke) / 100,
+          Math.min(1, ([0.19, 0.42, 0.76][i] * opt.mesh) / 100),
+        );
         g.stroke(p);
       });
     }
@@ -122,14 +136,17 @@ export default function mount(root, state, lang) {
       raise = tilt * 10;
     g.setTransform(canvas.width / 700, 0, 0, canvas.height / 460, 0, 0);
     g.clearRect(0, 0, 700, 460);
+    g.translate(350, 230);
+    g.scale(opt.zoom / 100, opt.zoom / 100);
+    g.translate(-350, -230);
     g.lineJoin = "round";
     g.lineCap = "round";
     const axis = -0.25 + 0.035 * sin(t * 0.37) + 0.02 * tilt;
     g.setLineDash([4, 5]);
-    pen("#8795a8", 1, 0.75);
+    pen("#8795a8", 1, Math.min(1, (0.75 * opt.orbit) / 100));
     oval(312, 188, axis);
     g.setLineDash([1.4, 4.6]);
-    pen("#93a2c4", 0.7, 0.51);
+    pen("#93a2c4", 0.7, (0.51 * opt.orbit) / 100);
     oval(312, 61 + 30 * sin(t * 0.38), axis);
     for (let j = 0; j < 3; j++)
       oval(
@@ -139,15 +156,15 @@ export default function mount(root, state, lang) {
       );
     g.setLineDash([]);
     g.globalAlpha = 1;
-    for (let i = 0; i < 125; i++) {
+    for (let i = 0; i < opt.dust; i++) {
       const p = i * 2.391 + t * 0.043,
-        r = Math.sqrt(((i * 71) % 127) / 127);
+        r = Math.sqrt(((i * 71) % (opt.dust + 2)) / (opt.dust + 2));
       const x = 351 + r * (288 * cos(p) + 45 * sin(p)),
         y = 226 + r * (-72 * cos(p) + 177 * sin(p));
       dot(x, y, i % 13 === 0 ? 1.35 : 0.69, i % 3 ? "#627fa867" : "#2448f279");
     }
     shell(
-      256 + 8 * sin(t * 0.62) + shift,
+      256 - opt.spread + 8 * sin(t * 0.62) + shift,
       243 + 9 * cos(t * 0.74) - raise,
       158,
       102,
@@ -156,7 +173,7 @@ export default function mount(root, state, lang) {
       t,
     );
     shell(
-      415 + 9 * cos(0.65 * t) - shift,
+      415 + opt.spread + 9 * cos(0.65 * t) - shift,
       230 + 10 * sin(t * 0.61) + raise,
       190,
       99,
@@ -165,15 +182,11 @@ export default function mount(root, state, lang) {
       t,
     );
     // A new arc overtakes the older one before its predecessor disappears.
-    const clock = t / 5.5 + 0.77,
+    const clock = t / opt.arc + 0.77,
       epoch = Math.floor(clock),
       now = clock - epoch;
     function arc(id, age) {
-      const endX = 507 + 39 * sin(id * 2.13) + shift,
-        endY = 62 + 12 * cos(id * 2.6) + 0.19 * (endX - 507) + raise;
-      const p0 = [221 + shift, 287 + 17 * cos(id * 2.31)],
-        p1 = [310 + 35 * sin(id * 2.13), 288 + 52 * sin(id * 1.7) + raise],
-        p2 = [endX - 50 + 35 * cos(id * 1.5), 159 + 23 * sin(id * 1.23)];
+      const [p0, p1, p2, [endX, endY]] = controlPoints(opt, id, shift, raise);
       const point = (u) => {
         const v = 1 - u;
         return [
@@ -197,20 +210,20 @@ export default function mount(root, state, lang) {
         g.beginPath();
         for (let i = 0; i <= 72; i++)
           g.lineTo(...point(from + ((to - from) * i) / 72));
-        pen(blue, weight, alpha * opacity);
+        pen(blue, (weight * opt.pathWidth) / 100, alpha * opacity);
         g.stroke();
       };
       path(0, u, 1.6, 0.92);
-      path(Math.max(0, u - 0.13), u, 2.5, 0.72);
+      path(Math.max(0, u - opt.tail / 100), u, 2.5, 0.72);
       g.globalAlpha = opacity;
       for (let i = 1; i <= 6; i++) {
         if (u < i * 0.14) continue;
         const P = point(i * 0.14);
-        dot(...P, 3.5, "#fafaf7");
+        dot(...P, 3.5, opt.page);
         dot(...P, 2.45, blue);
       }
       const [x, y] = point(u);
-      glow(x, y, 21 + 4 * sin(2.4 * t), 0.36);
+      glow(x, y, 21 + 4 * sin(2.4 * t), opt.light / 100);
       dot(x, y, 5.1, blue);
       dot(x - 1.2, y - 1.3, 1, "#dce5ff");
       if (age > 1 && age < 1.58) {
@@ -228,9 +241,9 @@ export default function mount(root, state, lang) {
       g.font = (cn ? "" : "italic ") + (w < 480 ? 22 : 17) + "px Text,serif";
       g.textAlign = left ? "start" : "end";
       g.lineWidth = 5;
-      g.strokeStyle = "#fafaf7";
+      g.strokeStyle = opt.page;
       g.strokeText(text, x, y);
-      g.fillStyle = "#191e28";
+      g.fillStyle = opt.ink;
       g.fillText(text, x, y);
       pen("#53647d", 0.75, 0.76);
       g.beginPath();
@@ -241,6 +254,7 @@ export default function mount(root, state, lang) {
       g.globalAlpha = 1;
       dot(X, Y, 2, "#334056");
     }
+    if (opt.labels === "Off") return;
     label(
       lang("Human intelligence", "人类智能"),
       40,
@@ -258,25 +272,41 @@ export default function mount(root, state, lang) {
       false,
     );
   }
-  const { wake, stop } = observeFrames(canvas, (delta, slow) => {
-    spaceTime += delta * (slow ? 0.00016 : 0.001);
-    turn += (target - turn) * 0.115;
-    tilt += (targetY - tilt) * 0.11;
-    if (!drag) {
-      target *= 0.994;
-      targetY *= 0.985;
-    }
-    paint(spaceTime);
-  });
-  const resize = new ResizeObserver(() => {
+  const { wake, stop } = observeFrames(
+    canvas,
+    (delta, slow) => {
+      spaceTime += opt.speed * delta * (slow ? 0.00016 : 0.001);
+      turn += (target - turn) * opt.damping;
+      tilt += (targetY - tilt) * opt.damping * 0.96;
+      if (!drag) {
+        target *= 0.994;
+        targetY *= 0.985;
+      }
+      if (Number.isFinite(root.currentTime)) {
+        spaceTime = root.currentTime;
+        turn = tilt = target = targetY = 0;
+      }
+      paint(spaceTime);
+    },
+    () => 1000 / opt.fps - 0.85,
+  );
+  function resizeCanvas() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
-    const d = Math.min(devicePixelRatio || 1, 2);
+    const d = Math.min(devicePixelRatio || 1, opt.dpr);
     canvas.width = Math.round(w * d);
     canvas.height = Math.round(h * d);
     wake();
-  });
+  }
+  const resize = new ResizeObserver(resizeCanvas);
   resize.observe(canvas);
+  const update = () => {
+    const prior = opt;
+    opt = appearance();
+    blue = opt.trail;
+    if (opt.dpr !== prior.dpr) resizeCanvas();
+  };
+  document.addEventListener("orion:appearance", update);
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, a: turn, b: tilt };
@@ -293,8 +323,8 @@ export default function mount(root, state, lang) {
       );
     } else if (e.pointerType === "mouse") {
       const r = canvas.getBoundingClientRect();
-      target = ((e.clientX - r.left) / w - 0.5) * 0.66;
-      targetY = ((e.clientY - r.top) / h - 0.5) * 0.51;
+      target = ((e.clientX - r.left) / w - 0.5) * 0.66 * opt.tilt;
+      targetY = ((e.clientY - r.top) / h - 0.5) * 0.51 * opt.tilt;
     }
   };
   canvas.onpointerup = canvas.onpointercancel = () => {
@@ -311,6 +341,7 @@ export default function mount(root, state, lang) {
   };
   return () => {
     state.time = spaceTime;
+    document.removeEventListener("orion:appearance", update);
     resize.disconnect();
     stop();
   };

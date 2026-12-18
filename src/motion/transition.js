@@ -1,3 +1,5 @@
+import { appearance } from "../runtime/appearance.js";
+import { ease } from "../design-system/appearance.mjs";
 import { $, $$, reduced } from "../runtime/ui.js";
 export function captureOrigin(link) {
   const cover = $(".cover .book");
@@ -23,7 +25,8 @@ export function animate(motion) {
   const scale = book
     ? start.width / r.width
     : Math.max(0.5, Math.min(1, start.height / r.height));
-  const options = { duration: 445, easing: "cubic-bezier(.19,.77,.27,1)" };
+  const { duration, easing, distance, delay } = appearance();
+  const options = { duration, easing: ease[easing] };
   end.animate(
     [
       {
@@ -46,10 +49,10 @@ export function animate(motion) {
     $$(".leaves,.lead p,.reading,.meta").forEach((el) =>
       el.animate(
         [
-          { transform: "translateY(11px)", opacity: 0 },
+          { transform: "translateY(" + distance + "px)", opacity: 0 },
           { transform: "none", opacity: 1 },
         ],
-        { ...options, delay: 60, fill: "backwards" },
+        { ...options, delay, fill: "backwards" },
       ),
     );
 }

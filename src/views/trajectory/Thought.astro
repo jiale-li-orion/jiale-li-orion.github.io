@@ -1,0 +1,118 @@
+---
+import type { Thought, PublicGraph } from "../../domain/model.ts";
+import { indexGraph } from "../../relationships/index.ts";
+import { day, t, url, internal } from "../../site/links.ts";
+interface Props {
+  node: Thought;
+  graph: PublicGraph;
+  ideas: boolean;
+  year?: string;
+  lane?: number;
+}
+const { node, graph, ideas, year, lane = 0 } = Astro.props;
+const { locale } = graph;
+const { byThought, children, articlesByIdea } = indexGraph(graph);
+const articleLinks = (articlesByIdea.get(node.id) ?? []).map((entry) => {
+  const link = entry.ideas.find((item) => item.ideaId === node.id);
+  return {
+    entry,
+    href:
+      url(locale, "read/" + entry.id + "/") +
+      "?via=ideas&idea=" +
+      node.id +
+      (link?.blockId ? "#b-" + link.blockId : ""),
+  };
+});
+const relatedLife =
+  node.lifeId && graph.lives.find((l) => l.id === node.lifeId);
+const edges = [
+  {
+    label: t(locale, "Origins", "前因"),
+    nodes: node.parentIds.flatMap((id) => byThought.get(id) ?? []),
+  },
+  {
+    label: t(locale, "What followed", "后续"),
+    nodes: children.get(node.id) ?? [],
+  },
+];
+---
+
+<section
+  class="thought"
+  id={"i-" + node.id}
+  data-node={node.id}
+  data-parent-ids={node.parentIds.join(" ")}
+  data-life={node.lifeId}
+  data-lane={lane}
+>
+  {year && <div class="stream-year">{year}</div>}
+  <a class="select-idea" href={"#i-" + node.id}>
+    <span class="stream-point" aria-hidden="true"></span>
+    <time datetime={node.date}>
+      {day(node.date, locale, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })}
+    </time>
+    <h3 lang={node.lang}>{node.title}</h3>
+  </a>
+  {node.detail && (
+    <div
+      class="idea-detail"
+      lang={node.lang}
+      set:html={internal(node.detail)}
+    />
+  )}
+  <div class="idea-actions">
+    {ideas && relatedLife && (
+      <a class="idea-life" href={url(locale, "trajectory/") + "#i-" + node.id}>
+        {t(locale, "Life", "经历")} ·{" "}
+        <span lang={relatedLife.lang}>{relatedLife.title}</span>
+      </a>
+    )}
+    {!ideas && (
+      <a
+        class="follow-idea"
+        href={url(locale, "trajectory/ideas/") + "#i-" + node.id}
+      >
+        <svg
+          fill="none"
+          stroke="currentColor"
+          width="59"
+          height="20"
+          viewBox="0 0 59 20"
+          aria-hidden="true"
+        >
+          <path d="M1 10Q 9 6 24 11T58 19M1 10Q9 14 24 9T57 1" />
+        </svg>
+        {t(locale, "Follow this idea", "追踪这个想法")}
+      </a>
+    )}
+    {articleLinks.map(({ entry, href }) => (
+      <a class="idea-read" href={href} lang={entry.lang}>
+        {entry.title}
+      </a>
+    ))}
+    {node.sources.map((link) => (
+      <a href={link.href}>{link.label}</a>
+    ))}
+  </div>
+  {ideas && (
+    <div class="edge-list">
+      {edges.map(
+        ({ label, nodes }) =>
+          nodes.length > 0 && (
+            <div>
+              <span>{label}</span>
+              {nodes.map((edge) => (
+                <a data-edge={edge.id} href={"#i-" + edge.id} lang={edge.lang}>
+                  {edge.title}
+                </a>
+              ))}
+            </div>
+          ),
+      )}
+    </div>
+  )}
+</section>

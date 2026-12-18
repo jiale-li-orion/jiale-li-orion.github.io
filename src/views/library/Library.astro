@@ -1,0 +1,122 @@
+---
+import type { PublicGraph, Volume } from "../../domain/model.ts";
+import { indexGraph } from "../../relationships/index.ts";
+import { t, url, internal } from "../../site/links.ts";
+import BookCover from "./BookCover.astro";
+import Bookmark from "./Bookmark.astro";
+import { binding, chapterLabel, count, readAt } from "./presentation.ts";
+import "./library.css";
+interface Props {
+  graph: PublicGraph;
+  book?: Volume;
+}
+const { graph, book: selected } = Astro.props;
+const { locale, volumes } = graph;
+const book = selected ?? volumes[0];
+if (!book) throw Error("Missing fixed volumes");
+const { index, title, number } = binding[book.id];
+const { byChapter, byBook } = indexGraph(graph);
+const adjacent = ([-1, 1] as const).map((delta) => ({
+  side: delta < 0 ? "prev" : "next",
+  volume: volumes[(index + delta + volumes.length) % volumes.length],
+}));
+const positions = byBook.get(book.id) ?? [];
+const href = url(locale, "library/" + book.id + "/");
+---
+
+<div
+  class="volume-view"
+  data-book={book.id}
+  data-restore={!selected ? "true" : undefined}
+>
+  <section
+    class="browse-volumes"
+    aria-label={t(locale, "Browse volumes", "切换卷册")}
+  >
+    <div class="paired-volumes">
+      <div class="cover" style={"view-transition-name: cover-" + book.id}>
+        <BookCover
+          book={book}
+          loading="eager"
+          sizes="(max-width: 530px) 47vw, (max-width:760px) 250px, (min-width:1400px) 483px, 34.5vw"
+        />
+        <i class="silk-ribbon" aria-hidden="true" hidden></i>
+      </div>
+      <div class="preface leaves">
+        <div class="volume-no num">
+          {t(locale, "Vol. " + number, "第 " + number + " 卷")}
+        </div>
+        <h2 lang="en">
+          <a href={href}>{title}</a>
+        </h2>
+        {book.preface && (
+          <>
+            <h3>{t(locale, "Preface", "序言")}</h3>
+            <div
+              class="preface-text"
+              lang={book.lang}
+              set:html={internal(book.preface)}
+            />
+          </>
+        )}
+        <Bookmark {locale} book={book.id} {positions} />
+      </div>
+    </div>
+    {adjacent.map(
+      ({ volume, side }) =>
+        volume && (
+          <a
+            href={url(locale, "library/" + volume.id + "/")}
+            data-switch={side}
+            aria-label={binding[volume.id].title}
+            class="adjacent-volume"
+            lang="en"
+          >
+            <span style={"view-transition-name: cover-" + volume.id}>
+              <BookCover
+                book={volume}
+                sizes="(max-width:520px) 42vw, (max-width:760px) 219px, (min-width:1290px) 400px, 31vw"
+              />
+            </span>
+            <em>{binding[volume.id].title}</em>
+          </a>
+        ),
+    )}
+  </section>
+  <section class="contents leaves">
+    <h2>{t(locale, "Contents", "目录")}</h2>
+    {book.chapters.length === 0 && (
+      <p class="no-entries">{t(locale, "No chapters yet.", "暂无章节。")}</p>
+    )}
+    {book.lang !== locale && book.chapters.length > 0 && (
+      <p class="language-note">{t(locale, "In Chinese", "英文原文")}</p>
+    )}
+    {book.chapters.map((chapter, i) => {
+      const items = byChapter.get(chapter.id) ?? [];
+      return (
+        <section
+          class="leaf"
+          id={"c-" + chapter.id}
+          data-chapter={chapter.id}
+          data-positions={items.map((p) => p.placement.id).join(" ")}
+        >
+          <div class="ordinal">{chapterLabel(i + 1)}</div>
+          <h3 lang={book.lang}>
+            <a href={href + chapter.id + "/"}>{chapter.title}</a>
+          </h3>
+          <span class="entry-count">{count(locale, items.length)}</span>
+          <p>
+            {items.slice(0, 3).map((p, j) => (
+              <>
+                {j > 0 && <span aria-hidden="true"> · </span>}
+                <a lang={p.entry.lang} href={readAt(locale, p)}>
+                  {p.entry.title}
+                </a>
+              </>
+            ))}
+          </p>
+        </section>
+      );
+    })}
+  </section>
+</div>

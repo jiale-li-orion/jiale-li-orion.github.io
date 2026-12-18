@@ -1,26 +1,30 @@
 import { experiment, difference } from "./model.mjs";
 export default function mount(root, state, t) {
-  const { initial, a, b, width } = experiment(JSON.parse(root.dataset.config));
-  const find = (selector) => root.querySelector(selector);
-  const input = find("input");
+  const { a, b, initial } = experiment(JSON.parse(root.dataset.config));
+  const unit = Number(root.dataset.unit);
+  const input = root.querySelector("input");
   input.value = state.value ?? initial;
+  const move = (selector, x) =>
+    root
+      .querySelector(selector)
+      .setAttribute("transform", "translate(" + x * unit + " 0)");
   function update() {
-    const v = Number(input.value),
-      lag = b(v);
+    const v = Number(input.value);
     state.value = v;
-    find(".ms").textContent = v + " ms";
-    find(".cobalt i").style.width = width(lag);
-    find(".lag").textContent = lag + " ms";
-    find(".delta").textContent = difference(lag - a, t);
+    root.querySelector(".ms").textContent = v + " ms";
+    move(".dynamic-run", b(v));
+    move(".cursor", v);
+    root.querySelector(".delta").textContent = difference(b(v) - a, t);
   }
+  const reset = root.querySelector(".reset");
   input.oninput = update;
-  find(".reset").onclick = () => {
+  reset.onclick = () => {
     input.value = initial;
     update();
   };
   update();
   return () => {
     input.oninput = null;
-    find(".reset").onclick = null;
+    reset.onclick = null;
   };
 }

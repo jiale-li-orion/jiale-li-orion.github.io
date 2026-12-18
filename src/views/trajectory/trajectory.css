@@ -1,0 +1,329 @@
+.bio {
+  --track-start: clamp(74px, 9vw, 124px);
+  --rail: 40%;
+  --branch-offset: 6%;
+  overflow-wrap: anywhere;
+}
+.bio .modes {
+  margin-left: calc(var(--track-start) + clamp(14px, 2.1vw, 34px));
+  font: 450 clamp(25px, 3vw, 40px)/1.2 var(--serif);
+  display: flex;
+  align-items: baseline;
+  gap: 1.4em;
+}
+.bio .modes a {
+  padding-bottom: 0.23em;
+}
+.bio .modes [aria-current] {
+  color: var(--blue);
+  border-bottom: 2px solid;
+}
+.bio .thread {
+  isolation: isolate;
+  position: relative;
+  padding-block: clamp(62px, 8vw, 110px) clamp(115px, 13vw, 180px);
+}
+.bio .stream-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--blue);
+}
+.stream-year {
+  position: absolute;
+  left: 0;
+  top: 0.76em;
+  font: 445 clamp(22px, 2.9vw, 40px)/1 var(--serif);
+  color: color-mix(in srgb, var(--ink) 85%, var(--blue));
+}
+.thread > section:first-of-type > .stream-year {
+  color: var(--blue);
+}
+.thread .event,
+.thread > .thought,
+.thread-empty {
+  position: relative;
+  padding-left: var(--rail);
+  --x: 29%;
+}
+.thread > section + section {
+  margin-top: clamp(74px, 10vw, 135px);
+}
+.thread .period,
+.thought time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  font: 400 var(--event-date, clamp(14px, 1.66vw, 18px))/1.4 var(--mono);
+  letter-spacing: 0.03em;
+  margin-bottom: 0.6em;
+}
+.period span::before {
+  content: "/";
+  margin-right: 2em;
+}
+.thread .event h2 {
+  font: 550 var(--event-title, clamp(38px, 5.28vw, 70px))/1.02 var(--serif);
+  letter-spacing: -0.013em;
+}
+.thread .stream-point {
+  position: absolute;
+  top: 2.6em;
+  left: var(--x);
+  transform: translate(-50%, -50%);
+  font-size: 1rem;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  background: var(--paper);
+}
+.event > h2 .stream-point {
+  top: clamp(3.35rem, 6vw, 5rem);
+}
+.life-description,
+.idea-detail {
+  font: 400 var(--bio-size, clamp(19px, 2.28vw, 28px))/1.27 var(--serif);
+  margin-top: 0.35em;
+}
+.thread a:not(.select-idea, .event h2 a),
+.thread summary {
+  font-style: italic;
+}
+.thread a:not(.select-idea, .event h2 a) {
+  color: var(--blue);
+}
+.thread a:not(.select-idea, .event h2 a):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+.thread .life-links,
+.thread .idea-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35em 1em;
+  margin-top: 0.3em;
+}
+.thread summary,
+.thread .idea-actions {
+  font-size: clamp(19px, 2.25vw, 28px);
+  line-height: 1.3;
+}
+.thread summary {
+  display: inline-block;
+  list-style: none;
+  margin-top: 0.44em;
+}
+.thread summary::-webkit-details-marker {
+  display: none;
+}
+.thread summary::after {
+  content: "";
+  display: inline-block;
+  width: 0.41em;
+  height: 0.41em;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  margin-left: 0.7em;
+  vertical-align: 0.22em;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.thread summary:hover {
+  color: var(--blue);
+}
+.thread details[open] summary::after {
+  transform: rotate(225deg);
+  vertical-align: 0;
+}
+.thread .event .thought {
+  position: relative;
+  margin-top: var(--event-gap, clamp(38px, 4.55vw, 65px));
+  padding-left: 12%;
+  --x: 6%;
+}
+.thread .event .thought .stream-point {
+  width: 0.52em;
+  height: 0.52em;
+  background: var(--blue);
+  top: 2.5rem;
+}
+.thread .select-idea {
+  display: block;
+}
+.thread .thought time {
+  margin-bottom: 0.32em;
+}
+.thread .thought h3 {
+  font: 520 clamp(26px, 3.12vw, 40px)/1.14 var(--serif);
+  letter-spacing: -0.019em;
+}
+.thread .thought[data-active] h3 {
+  font-size: clamp(29px, 3.87vw, 50px);
+  font-weight: 560;
+}
+.thread .thought[data-active] time {
+  color: var(--blue);
+  font-weight: 550;
+}
+.thread .event .thought[data-active] {
+  --x: -10%;
+  padding-left: 0;
+}
+.thread .thought[data-active] .stream-point {
+  background: var(--blue);
+  width: 0.88rem;
+  height: 0.88rem;
+  border: 0;
+  box-shadow: 0 0 1.4rem 0.45rem
+    color-mix(in srgb, var(--blue) 35%, transparent);
+}
+.thread .thought[data-active] .stream-point::after,
+.thread .thought[data-active] .stream-point::before {
+  content: "";
+  position: absolute;
+  width: 6em;
+  height: 1.25em;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-28deg);
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+}
+.thread .thought[data-active] .stream-point::before {
+  transform: translate(-50%, -50%) rotate(-43deg);
+  border-color: color-mix(in srgb, var(--blue) 24%, transparent);
+  width: 4.5em;
+}
+.thread[data-mode="ideas"] > .thought {
+  --x: 16%;
+}
+.thread[data-mode="ideas"] > .thought[data-lane="1"] {
+  padding-left: calc(var(--rail) + var(--branch-offset));
+  --x: 34%;
+}
+.thread[data-mode="ideas"] > .thought[data-active] {
+  padding-left: calc(var(--rail) + var(--branch-offset));
+  --x: 35%;
+}
+.thread .thought[data-lane="1"]:not([data-active]) .stream-point {
+  border-color: var(--muted);
+}
+.thread .follow-idea svg {
+  vertical-align: middle;
+  width: 2.3em;
+  margin-right: 0.46em;
+}
+.thread .edge-list > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.1em 1.2em;
+  margin-top: 0.85em;
+  line-height: 1.18;
+}
+.thread .edge-list span {
+  font: 14px var(--sans);
+  color: var(--muted);
+}
+.thread[data-ready] .thought:not([data-active]) .edge-list,
+.thread[data-mode="life"][data-ready]
+  .thought:not([data-active])
+  :is(.idea-detail, .idea-actions) {
+  display: none;
+}
+.thread-empty p {
+  font-style: italic;
+  color: var(--muted);
+  margin-bottom: 0.6em;
+}
+.thread-empty a + a {
+  margin-left: 1em;
+}
+.thread :is(h2, h3, .idea-detail, .life-description):lang(zh) {
+  line-height: 1.38;
+}
+@media (max-width: 760px) {
+  .bio .modes {
+    margin-left: 67px;
+  }
+  .bio {
+    --rail: 27%;
+    --branch-offset: 3%;
+  }
+  .thread .event {
+    --x: 16%;
+  }
+  .thread > .thought {
+    --x: 10%;
+  }
+  .thread[data-mode="ideas"] > .thought[data-lane="1"],
+  .thread[data-mode="ideas"] > .thought[data-active] {
+    --x: 20%;
+  }
+  .thread .event .thought {
+    --x: 1%;
+    padding-left: 10%;
+  }
+  .stream-year {
+    top: -1.5em;
+    left: var(--rail);
+    font-size: 20px;
+  }
+  .thread .stream-point {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  .thread .event .thought[data-active] {
+    --x: -1%;
+    padding-left: 12%;
+  }
+  .thread .thought[data-active] .stream-point::after {
+    width: 3.2em;
+  }
+  .thread .thought[data-active] .stream-point::before {
+    width: 2.4em;
+  }
+  .thread .event h2 {
+    font-size: clamp(28px, 7.9vw, 40px);
+  }
+  .thread .thought h3 {
+    font-size: clamp(22px, 5.6vw, 29px);
+  }
+  .thread .thought[data-active] h3 {
+    font-size: clamp(24px, 6.25vw, 32px);
+  }
+  .thread .life-description,
+  .thread .idea-detail {
+    font-size: 18px;
+  }
+  .thread .period,
+  .thread .thought time {
+    font-size: 13px;
+    gap: 0.2em 0.8em;
+  }
+  .period span::before {
+    margin-right: 0.8em;
+  }
+  .thread .idea-actions {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stream-canvas.running:not([data-paused]) .pulse {
+    stroke-dasharray: 2 25 1 8 6 21;
+    animation: stream-tracer 12s linear infinite;
+  }
+  @keyframes stream-tracer {
+    to {
+      stroke-dashoffset: -126;
+    }
+  }
+}

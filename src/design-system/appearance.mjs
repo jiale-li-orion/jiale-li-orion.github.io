@@ -8,20 +8,19 @@ export const ranges = {
   ratioA: [1, 0.55, 1.45, 0.05],
   ratioB: [1, 0.55, 1.45, 0.05],
   resolution: [88, 32, 160, 8],
-  drift: [6, 0, 24],
-  spine: [6, 1, 12],
-  shadow: [24, 0, 65],
-  radius: [4, 0, 16],
-  foil: [22, 0, 85],
+  drift: [15, 0, 24],
+  spine: [7, 3, 12],
+  openAngle: [111, 95, 145],
+  openMs: [435, 120, 850, 5],
   tocWidth: [14, 11, 17],
   codeSize: [14, 11, 19],
   asideSize: [15, 12, 18],
   outlineGap: [44, 16, 72],
   zhSpacing: [0.16, 0, 0.4, 0.01],
   optical: [0, 0, 72],
-  width: [1360, 1040, 1680, 10],
+  width: [1240, 1040, 1680, 10],
   gutter: [6, 3, 11, 0.5],
-  split: [40, 32, 55, 0.5],
+  split: [55, 32, 55, 0.5],
   header: [80, 60, 112],
   top: [3.5, 1, 8, 0.1],
   bottom: [4, 1, 9, 0.1],
@@ -34,8 +33,6 @@ export const ranges = {
   mobileName: [54, 36, 68],
   mobilePad: [20, 6, 60],
   bookGap: [4, 2, 7, 0.25],
-  texture: [100, 0, 100],
-  etching: [91, 12, 100],
   lift: [7, 0, 18],
   angle: [16, 0, 35],
   reader: [20, 16, 26],
@@ -44,7 +41,7 @@ export const ranges = {
   paragraphs: [1.14, 0.6, 2, 0.01],
   bioWidth: [760, 560, 980, 10],
   bioSize: [19, 16, 24],
-  statementSize: [30, 22, 42],
+  hoverDelay: [185, 0, 700, 5],
   eventGap: [27, 12, 76],
   eventTitle: [27, 19, 38],
   eventDate: [12, 10, 18],
@@ -84,14 +81,11 @@ export const ranges = {
   fps: [60, 24, 60],
 };
 export const colors = {
-  page: "#fafaf8",
-  ink: "#17191e",
-  blue: "#2249e6",
-  dim: "#586070",
+  page: "#fcfaf7",
+  ink: "#171717",
+  blue: "#243df0",
+  dim: "#625f5c",
   line: "#d2d5d8",
-  research: "#2648ce",
-  engineering: "#e3e3db",
-  writing: "#293444",
   human: "#475971",
   machine: "#234af2",
   trail: "#1e46ed",
@@ -116,10 +110,9 @@ export const options = {
   surfaceA: ["Fold", "Wave", "Ring"],
   surfaceB: ["Wave", "Fold", "Ring"],
   material: ["Engraving", "Ceramic", "Wire", "Silk"],
-  camera: ["Orthographic", "Perspective"],
+  camera: ["Perspective", "Orthographic"],
   sampling: ["MSAA", "Native"],
   quality: ["Adaptive", "Fixed"],
-  coverFinish: ["Paper", "Linen", "Satin"],
   serif: Object.keys(font),
   reading: [
     "Source Serif 4",
@@ -158,28 +151,36 @@ export function check(input) {
 }
 export function styleSheet(input) {
   const a = check(input);
-  const autoInk = (hex) => {
-    const [r, g, b] = hex
-      .slice(1)
-      .match(/../g)
-      .map((pair) => Number.parseInt(pair, 16) / 255)
-      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#17191e" : "#fafaf8";
-  };
-  const books = ["research", "engineering", "writing"]
-    .filter((k) => a[k] !== defaults[k])
-    .map(
-      (k) =>
-        ".book." +
-        k +
-        " .paper{background:" +
-        a[k] +
-        (a[k] !== defaults[k] ? ";color:" + autoInk(a[k]) : "") +
-        "}",
-    )
-    .join("");
   // A motion-only edit must not override responsive layout or typography.
-  const rules = [];
+  // Shared values only. Each component owns its selectors and breakpoints.
+  const tokens = {
+    "front-column": a.split + "%",
+    "front-top": a.top + "vw",
+    "front-bottom": a.bottom + "vw",
+    "lead-size": a.name * 0.55 + "vw",
+    "lead-tracking": a.tracking / 1000 + "em",
+    "lead-weight": a.weight,
+    "intro-size": a.intro + "vw",
+    "intro-lines": a.introLeading,
+    "intro-width": a.textWidth + "em",
+    "phone-title": a.mobileName + "px",
+    "phone-pad": a.mobilePad + "px",
+    "shelf-gap": a.bookGap + "%",
+    "summary-size": a.summarySize + "px",
+    "book-depth": a.spine + "%",
+    "open-angle": -a.openAngle + "deg",
+    "open-ms": a.openMs + "ms",
+    "book-lift": a.lift + "px",
+    "book-angle": a.angle + "deg",
+    "zh-spacing": a.zhSpacing,
+  };
+  const rules = [
+    ":root{" +
+      Object.entries(tokens)
+        .map(([k, v]) => "--" + k + ":" + v)
+        .join(";") +
+      "}",
+  ];
   const add = (key, selector, declaration, min) => {
     if (a[key] === defaults[key]) return;
     const css = selector + "{" + declaration + "}";
@@ -191,21 +192,21 @@ export function styleSheet(input) {
     add(key, ":root", "--" + key + ":" + a[key]);
   for (const key of ["serif", "reading"])
     add(key, ":root", "--" + key + ":" + font[a[key]]);
-  px("reader", ":root", "--reader");
+  px("reader", ":root", "--base-reader");
   px("width", "body", "max-width");
   px("measure", "body.article", "--measure");
   px("bioWidth", ".bio", "max-width");
-  px("bioSize", ".bio", "font-size");
-  px("statementSize", ".bio .statement", "font-size");
-  px("eventGap", ".bio .event", "margin-bottom");
-  px("eventTitle", ".bio .event h3", "font-size");
-  px("eventDate", ".bio .event time", "font-size");
+  px("bioSize", ".bio", "--bio-size");
+
+  px("eventGap", ":root", "--event-gap");
+  px("eventTitle", ":root", "--event-title");
+  px("eventDate", ":root", "--event-date");
   px("volumeWidth", ".chapter", "max-width", "min-width:1001px");
   px("entryGap", ".leaves .leaf", "margin-bottom");
-  px("summarySize", ".leaves .leaf p", "font-size");
+
   add(
     "entryTitle",
-    ".leaves .leaf h2",
+    ".leaves .leaf h3",
     "font-size:clamp(24px," + a.entryTitle + "vw,49px)",
     "min-width:801px",
   );
@@ -218,100 +219,20 @@ export function styleSheet(input) {
   );
   add("prose", ".prose", "color:" + a.prose);
   add("paragraphs", ".prose p", "margin-bottom:" + a.paragraphs + "em");
-  add("weight", ".identity h1", "font-weight:" + a.weight);
-  add("tracking", ".identity h1", "letter-spacing:" + a.tracking / 1000 + "em");
   add("optical", ".identity h1", 'font-variation-settings:"opsz" ' + a.optical);
-  add("introLeading", ".hero .identity p", "line-height:" + a.introLeading);
-  add("textWidth", ".hero .identity p", "max-width:" + a.textWidth + "em");
-  const desk = "min-width:1001px",
-    wide = "min-width:801px",
-    phone = "max-width:570px";
-  add("gutter", "body", "width:" + (100 - a.gutter * 2) + "%", desk);
-  add("bookGap", ".shelf", "gap:" + a.bookGap + "%", desk);
+  const wide = "min-width:801px";
   add(
-    "name",
-    ".identity h1",
-    "font-size:clamp(70px," + a.name + "vw,120px)",
-    desk,
-  );
-  add(
-    "intro",
-    ".hero .identity p",
-    "font-size:clamp(18px," + a.intro + "vw,22px)",
-    desk,
+    "gutter",
+    "body",
+    "width:" + (100 - a.gutter * 2) + "%",
+    "min-width:1001px",
   );
   px("header", "body:not(.article) header", "min-height", wide);
-  add(
-    "split",
-    ".hero",
-    "grid-template-columns:" + a.split + "% minmax(0,1fr)",
-    wide,
-  );
-  for (const k of ["top", "bottom"])
-    add(k, ".hero", "padding-" + k + ":" + a[k] + "vw", wide);
-  px("mobilePad", ".hero", "padding-top", phone);
-  px(
-    "mobileName",
-    '.identity h1,html[lang="zh-CN"] .identity h1',
-    "font-size",
-    phone,
-  );
-  add(
-    "zhSpacing",
-    'html[lang="zh-CN"] .prose',
-    "line-height:calc(var(--spacing) + " + a.zhSpacing + ")",
-  );
-  px("tocWidth", "body.article .reading .toc button", "font-size");
+  px("tocWidth", "body.article .reading .toc [data-anchor]", "font-size");
   px("asideSize", "body.article .annotated .aside span", "font-size");
   px("codeSize", ".prose pre code,.prose code", "font-size");
   px("outlineGap", "body.article", "--gap", "min-width:1121px");
-  add(
-    "radius",
-    ".book .paper,.book:before",
-    "border-radius:2px " + a.radius + "px " + a.radius + "px 2px",
-  );
-  add(
-    "shadow",
-    ".book:before",
-    "box-shadow:1px 4px 7px rgb(22 27 44 / " +
-      a.shadow / 100 +
-      "),5px 14px 24px rgb(22 27 44 / " +
-      a.shadow / 170 +
-      ")",
-  );
-  add(
-    "spine",
-    ".book .paper:before",
-    "background:linear-gradient(90deg,#0002,transparent 2%,#fff3 " +
-      (a.spine - 1) +
-      "%,#0003 " +
-      a.spine +
-      "%,#fff2 " +
-      (a.spine + 1) +
-      "%,transparent " +
-      (a.spine + 3) +
-      "%)",
-  );
-  add(
-    "foil",
-    ".book .paper svg",
-    "filter:drop-shadow(0 1px 0 rgb(255 255 255 / " + a.foil / 100 + "))",
-  );
-  if (a.coverFinish === "Linen")
-    rules.push(
-      ".book .paper:after{background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,#fff5 0 1px,transparent 1px 2px)}",
-    );
-  if (a.coverFinish === "Satin")
-    rules.push(
-      ".book .paper:after{background:linear-gradient(115deg,transparent 12%,#fff9 44%,transparent 72%);background-size:170%;transition:background-position .5s}.book:hover .paper:after{background-position:100%}",
-    );
-  if (books) rules.push(books);
-  add("texture", ".book .paper:after", "opacity:" + a.texture / 100);
-  add("etching", ".book .paper svg", "opacity:" + a.etching / 100);
-  if (a.lift !== defaults.lift || a.angle !== defaults.angle)
-    rules.push(`@media(hover:hover) and (min-width:1001px){.volume:hover .paper,.book:focus-visible .paper{transform:translateY(-${a.lift}px) rotateY(-${a.angle}deg) rotateZ(-1deg)}
-.volume:hover .book:before,.book:focus-visible:before{transform:translateY(-${a.lift}px) rotate(-1deg)}}`);
-  return rules.join("\n") || ":root{}";
+  return rules.join("\n");
 }
 export function changes(input) {
   return Object.fromEntries(

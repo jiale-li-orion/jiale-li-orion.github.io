@@ -1,0 +1,231 @@
+---
+import BookCover from "./BookCover.astro";
+import Bookmark from "./Bookmark.astro";
+import {
+  binding,
+  chapterLabel,
+  recentEntries,
+  readAt,
+} from "./presentation.ts";
+import type { PublicGraph } from "../../domain/model.ts";
+import { indexGraph } from "../../relationships/index.ts";
+import { t, url } from "../../site/links.ts";
+interface Props {
+  graph: PublicGraph;
+}
+const { graph } = Astro.props;
+const { locale } = graph;
+const index = indexGraph(graph);
+---
+
+<section class="shelf" aria-label={t(locale, "Bookshelf", "书架")}>
+  {graph.volumes.map((book) => {
+    const positions = index.byBook.get(book.id) ?? [];
+    const [recent] = recentEntries(positions, 1);
+    const href = url(locale, "library/" + book.id + "/");
+    const title = binding[book.id].title;
+    return (
+      <details class="volume" data-vol={book.id} id={"book-" + book.id}>
+        <summary
+          aria-label={t(locale, "Preview " + title, "预览 " + title)}
+          style={"view-transition-name: cover-" + book.id}
+        >
+          <BookCover
+            {book}
+            sizes="(max-width: 760px) 28vw, (min-width:1363px) 239px, 17.5vw"
+          />
+        </summary>
+        <div class="inside">
+          <a class="volume-label" {href} lang="en">
+            {title}
+          </a>
+          {book.chapters.length > 0 && (
+            <ol>
+              {book.chapters.slice(0, 3).map((chapter, i) => (
+                <li>
+                  <a href={href + chapter.id + "/"} lang={book.lang}>
+                    <span>{chapterLabel(i + 1)}</span>
+                    {chapter.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+          {recent && (
+            <a
+              class="recent"
+              href={readAt(locale, recent)}
+              data-position={recent.placement.id}
+            >
+              <small>{t(locale, "Latest", "最近发表")}</small>
+              <span lang={recent.entry.lang}>{recent.entry.title}</span>
+            </a>
+          )}
+          <Bookmark {locale} book={book.id} {positions} />
+          <a class="open-volume" href={href}>
+            {t(locale, "Open volume", "打开本卷")}
+          </a>
+        </div>
+      </details>
+    );
+  })}
+</section>
+<style>
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: calc(var(--shelf-gap, 4%) * 0.65);
+    container-type: inline-size;
+  }
+  .volume {
+    position: relative;
+    scroll-margin-top: 25vh;
+    min-width: 0;
+    --motion: 0.31s cubic-bezier(0.24, 0.64, 0.24, 1);
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 8px;
+  }
+  .volume[open] {
+    z-index: 3;
+  }
+  .volume :global(.book) {
+    transform: perspective(880px)
+      translateY(calc(-1 * var(--book-lift, 7px) * var(--rise, 0)))
+      rotateX(var(--pitch, 0deg))
+      rotateY(calc(var(--book-angle, 16deg) * var(--turn, 0)));
+    transition: transform var(--motion);
+    will-change: auto;
+  }
+  .volume[open] :global(.book) {
+    transform: perspective(880px) translateY(calc(-1 * var(--book-lift, 7px)))
+      rotateX(0) rotateY(0);
+  }
+  .volume[open] :global(.binding) {
+    transform: rotateY(var(--pivot));
+    z-index: 4;
+  }
+  .inside {
+    z-index: 5;
+    position: absolute;
+    inset: 2% 0 0 6%;
+    transform: translateY(calc(-1 * var(--book-lift, 7px))) skewY(-2deg);
+    padding: 8% 6% 8% 10%;
+    background: linear-gradient(
+      92deg,
+      #cabdaa,
+      #faf6ea 11%,
+      #fffdf6 96%,
+      #e7dfd3
+    );
+    color: #282317;
+    box-shadow:
+      inset 0 0 0 1px #2a20121a,
+      1px 2px 2px #1e130e26;
+    font: 450 clamp(14px, 2.74cqw, 19px)/1.18 var(--serif);
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 0.62em;
+    overflow-wrap: anywhere;
+  }
+  .inside a {
+    color: inherit;
+    display: block;
+  }
+  .inside a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .inside .volume-label {
+    font-weight: 550;
+    font-size: 1.23em;
+  }
+  .inside ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .inside li + li {
+    margin-top: 0.3em;
+  }
+  .inside li span {
+    color: var(--muted);
+    margin-right: 0.44em;
+    font-size: 0.78em;
+  }
+  .inside small {
+    display: block;
+    font: 0.7em var(--mono);
+    margin-bottom: 0.25em;
+  }
+  .inside :global(.resume),
+  .inside .open-volume {
+    font-size: 0.92em;
+    color: var(--blue);
+  }
+  .open-volume {
+    margin-top: auto;
+  }
+  /* Native details without the motion controller use normal document flow. */
+  .shelf:not([data-ready]) .inside {
+    position: relative;
+    inset: auto;
+    transform: none;
+    margin-top: 12px;
+    padding: 16px;
+    width: auto;
+    animation: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shelf[data-ready] .volume[open] .inside {
+      animation: open-pages var(--board-time, 435ms) ease both;
+    }
+    @keyframes open-pages {
+      from {
+        clip-path: inset(0 0 0 100%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .volume :global(.book),
+    .volume :global(.binding) {
+      transition: none;
+    }
+  }
+  @container (max-width: 485px) {
+    .volume {
+      position: static;
+    }
+    .inside {
+      position: relative;
+      inset: auto;
+      width: calc(100cqw - 1px);
+      transform: none;
+      padding: 16px 20px;
+      margin-top: 12px;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    .volume:nth-child(2) .inside {
+      left: calc(50% - 50cqw);
+    }
+    .volume:nth-child(3) .inside {
+      left: calc(100% - 100cqw);
+    }
+  }
+</style>

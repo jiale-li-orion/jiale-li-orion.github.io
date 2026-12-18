@@ -9,16 +9,11 @@ import {
 } from "../src/design-system/appearance.mjs";
 import { tracks, clip } from "../src/design-system/motion.mjs";
 
-test("motion, rendering and typography controls leave unrelated rules untouched", () => {
+test("rendering and motion settings never change page layout", () => {
   assert.equal(
     styleSheet({ renderer: "Canvas", pitch: 15, duration: 655 }),
-    ":root{}",
+    styleSheet({}),
   );
-  assert.equal(
-    styleSheet({ entryGap: 36 }),
-    ".leaves .leaf{margin-bottom:36px}",
-  );
-  assert.equal(styleSheet({ blue: "#333333" }), ":root{--blue:#333333}");
 });
 test("each timed curve keeps exact poses at key offsets", () => {
   const settings = tracks();

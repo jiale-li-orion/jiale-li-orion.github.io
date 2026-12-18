@@ -35,6 +35,18 @@ const { t, id, number, caption } = Astro.props;
     cursor: grab;
     touch-action: pan-y;
   }
+  .projection :global(.field-surface),
+  .projection :global(.field-horizon) {
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  .projection :global(.field-horizon) {
+    z-index: -2;
+  }
   canvas:active {
     cursor: grabbing;
   }

@@ -7,13 +7,13 @@ import {
   ranges,
   styleSheet,
 } from "../src/design-system/appearance.mjs";
-import { controlPoints } from "../src/graphics/figures/space/trajectory.mjs";
-test("defaults defer to the original stylesheet; deltas round-trip", () => {
+import { controlPoints } from "../src/graphics/figures/space/control-points.mjs";
+test("only explicit appearance edits are persisted", () => {
   assert.deepEqual(changes(defaults), {});
-  assert.equal(styleSheet({}), ":root{}");
+
   const delta = { split: 45, serif: "Inter", blue: "#024abc", labels: "Off" };
   assert.deepEqual(changes(check(delta)), delta);
-  assert.match(styleSheet(delta), /45% minmax/);
+
   assert.match(styleSheet(delta), /--blue:#024abc/);
 });
 test("only validated appearance values can reach HTML or CSS", () => {

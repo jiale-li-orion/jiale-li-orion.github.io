@@ -1,0 +1,158 @@
+/* The shelf owns proximity, the opening state and the links behind the board.
+   This component owns only the binding and printed face. */
+.book[data-vol] {
+  --cloth: #082c99;
+  --foil: #fffaf0;
+  --depth: var(--book-depth, 7%);
+  --pivot: var(--open-angle, -111deg);
+  --board-time: var(--open-ms, 435ms);
+  --cover-type: var(--serif, Georgia, "Times New Roman", serif);
+  --cover-title-size: 15.8cqw;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  isolation: isolate;
+  container-type: inline-size;
+  perspective: 1200px;
+}
+.book[data-vol="engineering"] {
+  --cloth: #132130;
+  --foil: #fff4df;
+  --cover-title-size: 13.15cqw;
+}
+.book[data-vol="writing"] {
+  --cloth: #efe0c7;
+  --foil: #231910;
+}
+.book[data-vol]::before,
+.book[data-vol]::after,
+.book[data-vol] .binding,
+.book[data-vol] .binding::after,
+.book[data-vol] .paper,
+.book[data-vol] .paper::after {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.book[data-vol]::before,
+.book[data-vol]::after,
+.book[data-vol] .binding::after,
+.book[data-vol] .paper::after {
+  content: "";
+}
+
+/* Head of the book and rear board. */
+.book[data-vol]::before {
+  inset: 0 4% 3% 1%;
+  transform: skewY(-2.8deg);
+  background:
+    linear-gradient(106deg, var(--cloth) 2%, transparent 8%),
+    repeating-linear-gradient(#e1d7c7 0 0.6px, #fff9ed 0.8px 1.85px);
+  border-radius: 7% 1.7% 1.7% 5% / 2.5% 1% 1% 2%;
+  border-block: max(1px, 1.15cqw) solid var(--cloth);
+  box-shadow:
+    inset 0 0.45cqw 1.7cqw #57442136,
+    -1.3cqw 3.3cqw 4.8cqw #31241928,
+    -3cqw 6cqw 7.7cqw #32251221;
+}
+/* Rounded binding, independent of the face texture. */
+.book[data-vol]::after {
+  inset: 1.4% auto 0.1% 0;
+  width: calc(var(--depth) + 2%);
+  transform: skewY(10deg);
+  border-radius: 48% 0 0 50% / 2.5% 0 0 2.5%;
+  background:
+    linear-gradient(90deg, #0005, #fff2 16%, #0001 39%, #0003 74%, #0007),
+    repeating-linear-gradient(#fff1 0 0.5px, transparent 0.5px 2px),
+    var(--cloth);
+  box-shadow: inset 0.2cqw 0.5cqw 0.6cqw #fff3;
+}
+/* Keep z-order internal. Host animation targets .binding. */
+.book[data-vol] .binding {
+  z-index: 1;
+  inset: 4% 0 0 var(--depth);
+  transform-origin: left center;
+  transform: skewY(-2.8deg);
+  transform-style: preserve-3d;
+  transition: transform var(--board-time) cubic-bezier(0.19, 0.77, 0.27, 1);
+}
+.book[data-vol] .paper,
+.book[data-vol] .binding::after {
+  backface-visibility: hidden;
+  border-radius: 0.7cqw 1.55cqw 1.55cqw 0.7cqw;
+  box-shadow: 0 0.4cqw 0.8cqw #23190d33;
+}
+.book[data-vol] .binding::after {
+  transform: rotateY(180deg);
+  border: 0.6cqw solid var(--cloth);
+  background: linear-gradient(
+    95deg,
+    #dfd4bf,
+    #fcf8ee 18%,
+    #faf5e9 84%,
+    #d8cdb9
+  );
+}
+.book[data-vol] .paper {
+  overflow: hidden;
+  background-color: var(--cloth);
+  color: var(--foil);
+  text-align: center;
+  text-shadow: 0 0.25cqw 0.38cqw #0002;
+}
+.book[data-vol] .orion-cloth {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: fill;
+}
+/* The image is already linen. Add only the groove and board highlights. */
+.book[data-vol] .paper::after {
+  background: linear-gradient(
+    90deg,
+    #0005,
+    #fff2 1.1%,
+    #0003 2.5%,
+    #fff1 3.6%,
+    transparent 6.5%,
+    transparent 97.5%,
+    #fff1 99%,
+    #0002
+  );
+  box-shadow:
+    inset 0.18cqw 0.35cqw 0.6cqw #fff4,
+    inset -0.38cqw -0.35cqw 0.45cqw #0002;
+}
+.book[data-vol] .paper b {
+  position: absolute;
+  inset: 7.6% 1% auto 3%;
+  white-space: nowrap;
+  font: 470 var(--cover-title-size)/1.03 var(--cover-type);
+  letter-spacing: -0.035em;
+  color: inherit;
+}
+.book[data-vol] .imprint {
+  position: absolute;
+  inset: auto 0 5% 3%;
+  font: 460 9.2cqw/1 var(--cover-type);
+}
+.book[data-vol] .imprint span {
+  display: block;
+  margin-top: 1.8cqw;
+  padding-left: 0.23em;
+  font: 480 5.1cqw/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.23em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book[data-vol] .binding {
+    transition: none;
+  }
+}

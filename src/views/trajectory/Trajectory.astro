@@ -1,0 +1,123 @@
+---
+import type { PublicGraph } from "../../domain/model.ts";
+import { indexGraph } from "../../relationships/index.ts";
+import { internal, t, url } from "../../site/links.ts";
+import Thought from "./Thought.astro";
+import { period } from "./dates.ts";
+import "./trajectory.css";
+interface Props {
+  graph: PublicGraph;
+  ideas?: boolean;
+}
+const { graph, ideas = false } = Astro.props;
+const { locale, lives } = graph;
+const { ideasByLife, children } = indexGraph(graph);
+const expanded = lives.find((life) => ideasByLife.get(life.id)?.length);
+const lifeHref = url(locale, "trajectory/");
+const ideasHref = url(locale, "trajectory/ideas/");
+const branch = new Set<string>();
+for (const siblings of children.values())
+  for (const sibling of siblings.slice(1)) branch.add(sibling.id);
+---
+
+<div class="bio">
+  <nav class="modes" aria-label={t(locale, "Trajectory view", "轨迹视图")}>
+    <a
+      data-mode="life"
+      href={lifeHref}
+      aria-current={!ideas ? "page" : undefined}
+    >
+      {t(locale, "Life", "经历")}
+    </a>
+    <a
+      data-mode="ideas"
+      href={ideasHref}
+      aria-current={ideas ? "page" : undefined}
+    >
+      {t(locale, "Ideas", "想法")}
+    </a>
+  </nav>
+  <div class="thread" data-mode={ideas ? "ideas" : "life"}>
+    <svg class="stream-canvas" aria-hidden="true" fill="none"></svg>
+    {ideas
+      ? graph.ideas.map((node, i) => {
+          const year = node.date.slice(0, 4);
+          const lane = branch.has(node.id) ? 1 : 0;
+          return (
+            <Thought
+              {graph}
+              {node}
+              ideas
+              year={
+                graph.ideas[i - 1]?.date.slice(0, 4) !== year ? year : undefined
+              }
+              {lane}
+            />
+          );
+        })
+      : lives.map((life, i) => {
+          const nodes = ideasByLife.get(life.id) ?? [];
+          const year = life.start.slice(0, 4);
+          const anchor = "l-" + life.id;
+          return (
+            <section class="event" id={anchor} data-event={life.id}>
+              {lives[i - 1]?.start.slice(0, 4) !== year && (
+                <div class="stream-year">{year}</div>
+              )}
+              <div class="period">
+                <time datetime={life.start}>{period(life, locale)}</time>
+                {life.place && <span lang={life.lang}>{life.place}</span>}
+              </div>
+              <h2 lang={life.lang}>
+                <a href={"#" + anchor}>
+                  <span class="stream-point" aria-hidden="true"></span>
+                  {life.title}
+                </a>
+              </h2>
+              {life.description && (
+                <div
+                  class="life-description"
+                  lang={life.lang}
+                  set:html={internal(life.description)}
+                />
+              )}
+              {life.links.length > 0 && (
+                <div class="life-links">
+                  {life.links.map((link) => (
+                    <a href={link.href}>{link.label}</a>
+                  ))}
+                </div>
+              )}
+              {nodes.length > 0 && (
+                <details open={expanded === life}>
+                  <summary>
+                    {t(
+                      locale,
+                      nodes.length +
+                        " " +
+                        (nodes.length === 1 ? "idea" : "ideas"),
+                      nodes.length + " 条想法",
+                    )}
+                  </summary>
+                  {nodes.map((node) => (
+                    <Thought {node} {graph} ideas={false} />
+                  ))}
+                </details>
+              )}
+            </section>
+          );
+        })}
+    {!(ideas ? graph.ideas.length : lives.length) && (
+      <div class="thread-empty">
+        <p>
+          {ideas
+            ? t(locale, "No ideas yet.", "暂无想法。")
+            : t(locale, "No entries yet.", "暂无经历。")}
+        </p>
+        {graph.links.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </div>
+    )}
+  </div>
+</div>

@@ -1,0 +1,22 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "scripts/**/*",
+    "workbench/**/*",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["dist", ".local", "docs", "node_modules", "content"],
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node", "astro/client"],
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  }
+}

@@ -1,0 +1,254 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, var(--front-column, 55%)) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "latest space" "latest flow" "shelf flow";
+  padding-block: clamp(18px, calc(var(--front-top, 3.5vw) * 0.55), 50px)
+    var(--front-bottom, 4vw);
+  overflow-wrap: anywhere;
+}
+.hero .latest {
+  grid-area: latest;
+  padding-right: 3%;
+}
+.hero :is(h1, .bindings h2, .home-trajectory h2) {
+  font: 570 clamp(44px, 5.1vw, 70px)/1.08 var(--serif);
+  letter-spacing: -0.019em;
+}
+.hero .latest h1 {
+  font-size: clamp(44px, calc(var(--lead-size, 4.07vw) * 1.25), 76px);
+  font-weight: clamp(490, calc(var(--lead-weight, 500) + 60), 700);
+  letter-spacing: calc(var(--lead-tracking, -0.05em) * 0.38);
+}
+.hero .latest .entry {
+  margin-top: clamp(25px, 2.86vw, 42px);
+}
+.hero :is(time, small) {
+  display: block;
+  font: 400 clamp(13px, 1.36vw, 17px)/1.4 var(--mono);
+  color: var(--ink);
+}
+.hero .entry-link h2 {
+  font: 540 clamp(27px, 3.1vw, 42px)/1.1 var(--serif);
+  letter-spacing: -0.013em;
+  margin-block: 0.31em 0.1em;
+}
+.hero .entry p,
+.home-trajectory .description {
+  font: 420
+    clamp(17px, calc(var(--intro-size, 1.4vw) * 1.26), 24px)/max(
+      1.16,
+      calc(var(--intro-lines, 1.52) - 0.27)
+    )
+    var(--serif);
+  max-width: calc(var(--intro-width, 21em) * 1.34);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hero .entry small {
+  font: 12px/1.6 var(--sans);
+  color: var(--muted);
+  margin-top: 0.34em;
+}
+.hero .empty {
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 1.2rem;
+}
+.hero .bindings {
+  grid-area: shelf;
+  margin-top: clamp(46px, 5.5vw, 82px);
+  width: 111%;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero .bindings :is(a, summary, .shelf) {
+  pointer-events: auto;
+}
+.hero .bindings h2 {
+  font-size: clamp(40px, 4.6vw, 64px);
+  margin-bottom: 0.66em;
+}
+.home-space {
+  grid-area: space;
+  min-width: 0;
+  align-self: start;
+}
+.space-stage {
+  position: relative;
+  margin: -2.5% -3.2% 0 -6%;
+}
+.space-stage .space {
+  position: relative;
+  margin: 0;
+}
+.space-stage .static-orbits {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  color: var(--blue);
+  pointer-events: none;
+}
+.space-stage .ready + .static-orbits {
+  display: none;
+}
+.home-space .space figcaption {
+  display: block;
+  font-size: clamp(14px, 1.52vw, 20px);
+  margin: 0.5em 0 0 14%;
+}
+.home-space figcaption :is(i, .num) {
+  display: none;
+}
+.home-trajectory {
+  grid-area: flow;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  margin-top: clamp(24px, 2.7vw, 36px);
+  isolation: isolate;
+}
+.hero .home-trajectory h2 {
+  margin-left: 11%;
+  font-size: clamp(33px, 4.1vw, 58px);
+}
+.home-trajectory .stream-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--blue);
+  z-index: -1;
+  pointer-events: none;
+}
+.milestones {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  justify-content: space-between;
+  padding: clamp(42px, 5vw, 77px) 0 14%;
+  gap: clamp(39px, 5vw, 80px);
+}
+.milestones .moment {
+  margin-left: 43%;
+  position: relative;
+}
+.milestones .moment:nth-child(odd) {
+  margin-left: 40%;
+}
+.milestones .moment:first-child {
+  margin-left: 39%;
+}
+.milestones .moment a {
+  display: block;
+}
+.milestones .home-point {
+  position: absolute;
+  border-radius: 50%;
+  width: 0.4em;
+  height: 0.4em;
+  left: -1.2em;
+  top: 0.33em;
+  background: var(--blue);
+  transition: box-shadow 0.2s ease;
+}
+.milestones .moment:first-child .home-point,
+.moment a:is(:focus-visible, :hover) .home-point {
+  width: 0.48em;
+  height: 0.48em;
+  box-shadow: 0 0 0.72em 0.2em color-mix(in srgb, var(--blue) 56%, transparent);
+}
+.milestones h3 {
+  font: 500 clamp(21px, 2.15vw, 30px)/1.12 var(--serif);
+  letter-spacing: -0.015em;
+  margin-top: 0.12em;
+}
+.milestones .moment:first-child h3 {
+  font-weight: 560;
+  font-size: clamp(24px, 2.4vw, 34px);
+}
+.home-trajectory .description {
+  font-size: clamp(16px, 1.68vw, 22px);
+  margin-top: 0.25em;
+  -webkit-line-clamp: 4;
+}
+.milestones .external {
+  display: flex;
+  gap: 0.2em 1em;
+  flex-wrap: wrap;
+  color: var(--blue);
+  margin-top: 0.5em;
+  font-size: 0.95em;
+}
+.milestones .external a {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+.milestones > .empty,
+.milestones > .external {
+  margin-left: 12%;
+}
+.milestones:has(> .empty) {
+  justify-content: start;
+  padding-top: 0;
+  gap: 0.5em;
+}
+.hero :is(.entry h2, h3, p):lang(zh) {
+  line-height: 1.48;
+}
+@media (max-width: 850px) {
+  .hero .bindings {
+    width: 108%;
+  }
+  .milestones .moment,
+  .milestones .moment:nth-child(n) {
+    margin-left: 32%;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "latest" "shelf" "space" "flow";
+    padding-top: 0.25em;
+  }
+  .hero .latest h1 {
+    font-size: var(--phone-title, 54px);
+  }
+  .hero .latest {
+    padding: 0;
+  }
+  .hero .bindings {
+    width: 100%;
+    margin-block: 2.65em;
+  }
+  .hero .entry-link h2 {
+    font-size: clamp(26px, 6.8vw, 34px);
+  }
+  .hero .entry p {
+    font-size: 18px;
+  }
+  .space-stage {
+    margin: 0 auto;
+    max-width: 490px;
+  }
+  .home-space .space figcaption {
+    margin-left: 7%;
+  }
+  .hero .home-trajectory h2 {
+    margin-left: 4%;
+    font-size: 40px;
+  }
+  .milestones .moment,
+  .milestones .moment:nth-child(n) {
+    margin-left: 25%;
+  }
+  .milestones .moment:first-child h3 {
+    font-size: 25px;
+  }
+}

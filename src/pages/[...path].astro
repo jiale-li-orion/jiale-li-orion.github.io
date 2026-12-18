@@ -1,66 +1,97 @@
 ---
-import { loadAppearance } from "../design-system/load.mjs";
-import "katex/dist/katex.min.css";
-import "../design-system/site.css";
-import "../reading/reader.css";
-
-import "highlight.js/styles/github.css";
 import { ClientRouter } from "astro:transitions";
-import Header from "../scene/Header.astro";
-import Library from "../library/Library.astro";
-import Article from "../reading/Article.astro";
-import Profile from "../profile/Profile.astro";
-import {
-  site,
-  items,
-  paths,
-  sections,
-  local,
-  preview,
-} from "../content-engine/content.mjs";
+import { editions, pages } from "../publication/edition.ts";
+import { routePath, type Route } from "../publication/routes.ts";
+import { indexGraph } from "../relationships/index.ts";
+import { url, t } from "../site/links.ts";
+import { loadAppearance } from "../design-system/load-appearance.mjs";
+import { buildTarget } from "../contracts/workspace.mjs";
+import BookCover from "../views/library/BookCover.astro";
+import Masthead from "../site/Masthead.astro";
+import Home from "../views/home/Home.astro";
+import Library from "../views/library/Library.astro";
+import Chapter from "../views/library/Chapter.astro";
+import Trajectory from "../views/trajectory/Trajectory.astro";
+import Latest from "../views/reader/Latest.astro";
+import Reader from "../views/reader/Reader.astro";
+import "../design-system/base.css";
+import "../site/masthead.css";
+
 export function getStaticPaths() {
-  return paths();
+  return pages.map((r) => ({
+    params: { path: routePath(r).replace(/\/$/, "") || undefined },
+    props: r,
+  }));
 }
+type Props = Route;
+const route = Astro.props;
+const { page, locale, path, bookId, id } = route;
+const graph = editions[locale],
+  idx = indexGraph(graph);
+const book = graph.volumes.find((b) => b.id === bookId);
+const chapter = book?.chapters.find((c) => c.id === id);
+const entry = page === "read" && id ? idx.byArticle.get(id) : undefined;
+const title =
+  entry?.title ||
+  chapter?.title ||
+  (book
+    ? t(
+        locale,
+        book.id[0].toUpperCase() + book.id.slice(1),
+        { research: "研究", engineering: "工程", writing: "写作" }[book.id],
+      )
+    : undefined) ||
+  (page === "home"
+    ? graph.name
+    : t(
+        locale,
+        page[0].toUpperCase() + page.slice(1),
+        {
+          home: "首页",
+          chapter: "章节",
+          read: "阅读",
+          latest: "最新",
+          library: "藏书",
+          trajectory: "轨迹",
+          ideas: "想法",
+        }[page] ?? graph.name,
+      ));
+const target = buildTarget();
 const appearance = loadAppearance();
-const { zh, p } = Astro.props,
-  t = (e, c) => (zh ? c : e),
-  tr = (a, key) => local(a, key, zh);
-const href = (s = "", cn = zh) => (cn ? "/zh/" : "/") + (s ? s + "/" : "");
-const page = p.split("/")[0],
-  item = items.find((a) => a.path === p);
-const name = sections[page]?.[Number(zh)],
-  title = item ? tr(item, "title") : name || site.name;
-const index = items.filter((i) => i.section === page);
+const absolute = (lang: "zh" | "en") => new URL(url(lang, path), Astro.site);
 ---
 
 <!doctype html>
-<html transition:animate="none" lang={zh ? "zh-CN" : "en"}>
+<html lang={locale === "zh" ? "zh-CN" : "en"}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} · {site.brand}</title>
-    <meta
-      name="description"
-      content={item ? tr(item, "summary") : tr(site, "intro")}
-    />
-    <meta property="og:title" content={title + " · " + site.brand} />
-    <meta
-      property="og:description"
-      content={item ? tr(item, "summary") : tr(site, "intro")}
-    />
-    {preview && <meta name="robots" content="noindex,nofollow" />}
-    <link rel="icon" href="/mark.svg" />
-    <link rel="alternate" type="application/rss+xml" href="/rss.xml" />
-    <link rel="canonical" href={new URL(href(p), Astro.site)} />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title===graph.name?title:title+' · '+graph.name}</title>
+    <meta property="og:title" content={title} />
+    {entry?.summary && <meta name="description" content={entry.summary} />}
+    {(target.preview || target.fixture || target.catalog) && (
+      <meta name="robots" content="noindex,nofollow" />
+    )}
+    <link rel="canonical" href={absolute(locale)} />
+    {(["en", "zh"] as const).map((lang) => (
+      <link rel="alternate" hreflang={lang} href={absolute(lang)} />
+    ))}
     <link
       rel="alternate"
-      hreflang={zh ? "en" : "zh-CN"}
-      href={new URL(href(p, !zh), Astro.site)}
+      type="application/rss+xml"
+      href={url("en", "rss.xml")}
     />
-
+    <link rel="icon" href={url("en", "mark.svg")} />
     <ClientRouter fallback="swap" />
   </head>
-  <body class:list={[{ article: !!item }]} data-page={page}>
+  <body
+    class:list={{ article: page === "read" }}
+    data-page={page}
+    data-space={
+      target.preview ? "preview" : target.fixture ? "sample" : "published"
+    }
+    data-base={url("en")}
+  >
     <style
       is:inline
       id="appearance"
@@ -68,33 +99,37 @@ const index = items.filter((i) => i.section === page);
       set:html={appearance.css}
     ></style>
     <a class="skip" href="#main">
-      {t("Skip to content", "跳至正文")}
+      {t(locale, "Skip to content", "跳至正文")}
     </a>
-    <Header {item} {page} {p} {title} {name} {href} {zh} {t} />
+    {target.preview && (
+      <div class="local-notice">
+        {t(locale, "Local draft preview", "本机工作预览 · 含未公开内容")}
+      </div>
+    )}
+    {target.catalog && page === "home" && locale === "en" && (
+      <div hidden id="local-covers">
+        {graph.volumes.map((book) => (
+          <template id={"binding-" + book.id}>
+            <BookCover {book} small sizes="105px" />
+          </template>
+        ))}
+      </div>
+    )}
+    <Masthead route={route} book={book} name={graph.name} />
     <main id="main">
-      {item ? (
-        <Article {item} {index} {name} {title} {href} {zh} {t} {tr} />
-      ) : page === "about" || page === "trajectory" ? (
-        <Profile {page} {name} {t} {tr} {zh} {href} />
-      ) : (
-        <Library {page} {index} {name} {href} {zh} {t} {tr} />
+      {page === "home" && <Home graph={graph} />}
+      {page === "latest" && <Latest graph={graph} number={route.number ?? 1} />}
+      {page === "library" && <Library graph={graph} book={book} />}
+      {page === "chapter" && book && chapter && (
+        <Chapter graph={graph} book={book} chapter={chapter} />
       )}
+      {(page === "trajectory" || page === "ideas") && (
+        <Trajectory graph={graph} ideas={page === "ideas"} />
+      )}
+      {page === "read" && entry && <Reader graph={graph} entry={entry} />}
     </main>
-    <dialog id="finder" aria-label={t("Search", "搜索")}>
-      <form method="dialog">
-        <input
-          type="search"
-          autocomplete="off"
-          id="query"
-          aria-label={t("Search", "搜索")}
-          placeholder={t("Search titles and notes", "查找标题与笔记")}
-        />
-        <button>Esc</button>
-      </form>
-      <section id="results"></section>
-    </dialog>
     <script>
-      import "../scene/interface.js";
+      import "../site/navigation.ts";
     </script>
   </body>
 </html>

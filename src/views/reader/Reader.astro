@@ -1,0 +1,162 @@
+---
+import type { Entry, PublicGraph } from "../../domain/model.ts";
+import { url, day, t } from "../../site/links.ts";
+import { readingModel } from "../../publication/reading.ts";
+import BookCover from "../library/BookCover.astro";
+import Blocks from "./Blocks.astro";
+import "./reader.css";
+interface Props {
+  entry: Entry;
+  graph: PublicGraph;
+}
+const { entry, graph } = Astro.props;
+const l = graph.locale,
+  tr = (en: string, zh: string) => t(l, en, zh);
+const { trails, references, backLatest, page } = readingModel(graph, entry);
+const headings = entry.blocks.filter((b) => b.heading);
+---
+
+<article class="reading" data-article={entry.id}>
+  <aside
+    class="left-rail"
+    id="contents"
+    aria-label={tr("Reading navigation", "阅读导航")}
+  >
+    {trails.map((p) => (
+      <section
+        class:list={["via-panel", { branch: p.key.startsWith("ideas:") }]}
+        data-trail={p.key}
+        data-book={p.book?.id}
+        data-page={page}
+        hidden
+      >
+        <nav class="crumb-copy" hidden>
+          {p.breadcrumb.map((a, i) => (
+            <>
+              {i > 0 && <span>/</span>}
+              <a href={a.href}>{a.title}</a>
+            </>
+          ))}
+        </nav>
+        {p.book && (
+          <a href={p.breadcrumb[1].href} class="mini-volume">
+            <BookCover book={p.book} small sizes="120px" />
+          </a>
+        )}
+        <p class:list={["context-caption", { bookish: p.book }]}>{p.caption}</p>
+        {p.key.startsWith("ideas:") && (
+          <svg class="idea-wires" aria-hidden="true" fill="none" />
+        )}
+        <ul>
+          {p.nearby.map((a) => (
+            <li>
+              <a
+                class:list={[{ current: a.current }]}
+                href={a.href}
+                aria-current={a.current ? "page" : undefined}
+              >
+                {a.label && <time>{a.label}</time>}
+                {a.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {headings.length > 0 && (
+      <nav class="toc">
+        <p class="eyeline">{tr("On this page", "本文目录")}</p>
+        {headings.map((b) => (
+          <a
+            data-anchor={b.id}
+            href={"#b-" + b.id}
+            style={"--level:" + ((b.level ?? 2) - 2)}
+          >
+            {b.heading}
+          </a>
+        ))}
+      </nav>
+    )}
+  </aside>
+  <div class="manuscript">
+    <div class="lead">
+      <time class="eyeline" datetime={entry.date}>
+        {day(entry.date, l)}
+      </time>
+      {entry.lang !== l && (
+        <span class="language-note">
+          {tr("Original in Chinese", "英文原文")}
+        </span>
+      )}
+      <h1 lang={entry.lang}>{entry.title}</h1>
+      {entry.links.length > 0 && (
+        <nav class="resources">
+          {entry.links.map((link) => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+      )}
+      <p id="relocated" hidden>
+        {tr(
+          "The text changed. Showing the nearest reading position.",
+          "内容有更新，已按阅读比例恢复。",
+        )}
+      </p>
+    </div>
+    <Blocks article={entry} locale={l} />
+    <footer class="finish">
+      <a id="return-passage" hidden>
+        {tr("Back to passage", "回到引用处")}
+      </a>
+      {trails.map((p) => (
+        <section
+          class="continuation"
+          data-trail={p.key}
+          data-book={p.book?.id}
+          data-page={page}
+          hidden
+        >
+          <div>
+            {p.next.map((a) => (
+              <a class="next" href={a.href}>
+                <small class="eyeline">{a.label}</small>
+                <strong>{a.title}</strong>
+              </a>
+            ))}
+          </div>
+          <a class="end" href={p.end.href}>
+            {p.end.title}
+          </a>
+        </section>
+      ))}
+      <section class="direct-paths">
+        <h2>{tr("Reading paths", "阅读路径")}</h2>
+        {trails.map((p) => (
+          <div data-choice={p.key}>
+            <a href={p.breadcrumb.at(-1)?.href}>
+              {p.breadcrumb.map((a) => a.title).join("　/　")}
+              {p.key.startsWith("ideas:") &&
+                " · " + p.nearby.find((a) => a.current)?.title}
+            </a>
+            {p.next.map((a) => (
+              <a href={a.href}>
+                {a.label} · {a.title}
+              </a>
+            ))}
+          </div>
+        ))}
+      </section>
+      {references.length > 0 && (
+        <details>
+          <summary>{tr("Cited by", "引用本文")}</summary>
+          {references.map((a) => (
+            <a href={url(l, "read/" + a.id + "/")}>{a.title}</a>
+          ))}
+        </details>
+      )}
+      <a class="back-latest" href={backLatest.href}>
+        {backLatest.title}
+      </a>
+    </footer>
+  </div>
+</article>

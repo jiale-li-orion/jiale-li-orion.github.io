@@ -1,0 +1,49 @@
+---
+import type { Volume } from "../../domain/model.ts";
+import { url } from "../../site/links.ts";
+import { binding } from "./presentation.ts";
+import "./book-cover.css";
+
+interface Props {
+  book: Pick<Volume, "id">;
+  small?: boolean;
+  /** Supply the actual slot when the host knows its layout. */
+  sizes?: string;
+  loading?: "eager" | "lazy";
+}
+const { book, small = false, sizes, loading = "lazy" } = Astro.props;
+const plate = binding[book.id];
+const source = (width: number) =>
+  url("en", `bindings/cloth/${book.id}-${width}.webp`);
+const srcset = [256, 512, 768].map((w) => `${source(w)} ${w}w`).join(", ");
+const slot = sizes ?? (small ? "100px" : "(max-width: 640px) 46vw, 320px");
+---
+
+<span
+  class:list={["book", { miniature: small }]}
+  data-binding={plate.index}
+  data-vol={book.id}
+  lang="en"
+>
+  <span class="binding">
+    <span class="paper">
+      <img
+        class="orion-cloth"
+        src={source(512)}
+        srcset={srcset}
+        sizes={loading === "lazy" ? `auto, ${slot}` : slot}
+        width="512"
+        height="768"
+        loading={loading}
+        decoding="async"
+        draggable="false"
+        alt=""
+      />
+      <b>{plate.title}</b>
+      <span class="imprint" aria-hidden="true">
+        {plate.number}
+        <span>ORION</span>
+      </span>
+    </span>
+  </span>
+</span>

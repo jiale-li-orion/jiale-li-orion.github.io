@@ -1,0 +1,56 @@
+---
+import type { Locale, BookId } from "../../domain/model.ts";
+import type { ReadingPosition } from "../../relationships/index.ts";
+import { t, url } from "../../site/links.ts";
+interface Props {
+  locale: Locale;
+  book: BookId;
+  positions: ReadingPosition[];
+}
+const { locale, book, positions } = Astro.props;
+---
+
+{positions.length > 0 && (
+  <a
+    class="resume"
+    data-resume={book}
+    data-base={url(locale, "read/")}
+    data-index={positions
+      .map(({ placement }) => placement.id + ":" + placement.articleId)
+      .join(" ")}
+    hidden
+  >
+    <svg width="17" height="22" viewBox="0 0 17 22" aria-hidden="true">
+      <path
+        stroke="currentColor"
+        stroke-width="1.6"
+        fill="none"
+        d="M1.5 1h14v19l-7-6-7 6Z"
+      />
+    </svg>
+    <span>{t(locale, "Resume reading", "继续阅读")}</span>
+    <span data-percent></span>
+  </a>
+)}
+<style>
+  .resume:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65em;
+    color: var(--blue);
+    line-height: 1.3;
+    font: inherit;
+  }
+  .resume:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+  .resume svg {
+    width: 0.82em;
+    height: auto;
+  }
+  .resume [data-percent] {
+    font: 0.7em var(--mono);
+  }
+</style>

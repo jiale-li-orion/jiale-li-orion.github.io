@@ -1,0 +1,94 @@
+---
+import type { PublicGraph } from "../../domain/model.ts";
+import { day, t, url } from "../../site/links.ts";
+import Space from "../../graphics/figures/space/View.astro";
+import Shelf from "../library/Shelf.astro";
+import CurrentActivity from "./CurrentActivity.astro";
+import "./home.css";
+interface Props {
+  graph: PublicGraph;
+}
+const { graph } = Astro.props;
+const { locale } = graph;
+const latest = graph.articles.slice(0, 5);
+const label = (en: string, zh: string) => t(locale, en, zh);
+---
+
+<div class="hero" data-empty={!latest.length ? "true" : undefined}>
+  <section class="latest identity">
+    <h1>
+      <a href={url(locale, "latest/")}>{label("Latest", "最新")}</a>
+    </h1>
+    {latest.length === 0 && (
+      <p class="empty">{label("No articles yet.", "暂无文章。")}</p>
+    )}
+    {latest.map((entry) => (
+      <div class="entry" id={"a-" + entry.id}>
+        <time datetime={entry.date}>{day(entry.date, locale)}</time>
+        <a
+          class="entry-link"
+          href={url(locale, "read/" + entry.id + "/") + "?via=latest&page=1"}
+          lang={entry.lang}
+        >
+          <h2>{entry.title}</h2>
+        </a>
+        {entry.summary && <p lang={entry.lang}>{entry.summary}</p>}
+        {entry.lang !== locale && (
+          <small>{label("In Chinese", "英文原文")}</small>
+        )}
+      </div>
+    ))}
+  </section>
+  <div class="home-space">
+    <div class="space-stage">
+      <Space
+        t={label}
+        id="identity"
+        number="01"
+        caption={label("Theoretical Intelligence Space", "理论智能空间")}
+      />
+      <svg
+        class="static-orbits"
+        viewBox="0 0 700 460"
+        aria-hidden="true"
+        fill="none"
+        stroke-width=".67"
+      >
+        {Array.from({ length: 40 }, (_, i) => (
+          <g>
+            <ellipse
+              cx="284"
+              cy="246"
+              rx={202 - i * 1.25}
+              ry={50 + i * 2.8}
+              stroke="var(--muted)"
+              opacity=".46"
+              transform={"rotate(" + (-62 + i * 1.66) + " 284 246)"}
+            />
+            <ellipse
+              cx="409"
+              cy="206"
+              rx={235 - i * 1.68}
+              ry={49 + i * 2.6}
+              stroke="currentColor"
+              opacity=".54"
+              transform={"rotate(" + (6 - i * 1.8) + " 409 206)"}
+            />
+          </g>
+        ))}
+        <path
+          d="M130 362Q296 152 354 236T610 66"
+          stroke="currentColor"
+          stroke-width="1.5"
+        />
+      </svg>
+    </div>
+  </div>
+  <section class="bindings">
+    <h2>
+      <a href={url(locale, "library/")}>{label("Library", "藏书")}</a>
+    </h2>
+    <Shelf {graph} />
+  </section>
+  <CurrentActivity {graph} />
+</div>

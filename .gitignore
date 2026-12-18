@@ -1,9 +1,27 @@
 node_modules/
 dist/
 .astro/
+__pycache__/
+*.pyc
 .local/
 .env*
 *.log
 .DS_Store
 *.tmp
-content/
+
+# Private manuscripts, design deliveries and authoring tools
+/content/
+/Orion-Design-Handoff*
+/workbench/
+/orion
+/scripts/git.mjs
+/scripts/publish.ts
+
+# Local-only browser scenarios and test manuscripts
+/tests/studio/
+/tests/browser/
+/tests/domain-samples.ts
+/tests/document.test.ts
+/tests/outputs.test.ts
+/tests/relationships.test.ts
+/tests/translation.test.ts

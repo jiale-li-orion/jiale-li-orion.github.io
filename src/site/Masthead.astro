@@ -1,0 +1,142 @@
+---
+import { t, url } from "./links.ts";
+import type { Route } from "../publication/routes.ts";
+import type { Volume } from "../domain/model.ts";
+interface Props {
+  route: Route;
+  book?: Volume;
+  name: string;
+}
+const {
+  route: { locale, page, path },
+  book,
+  name,
+} = Astro.props;
+const other = locale === "zh" ? "en" : "zh";
+const read = page === "read";
+const heading =
+  page === "latest"
+    ? t(locale, "Latest", "最新")
+    : page === "library"
+      ? t(locale, "Library", "藏书")
+      : t(locale, "Trajectory", "轨迹");
+const section = page === "ideas" ? "trajectory" : page;
+---
+
+<header
+  id="header"
+  class:list={[
+    "masthead",
+    { compact: read || page === "chapter", minimal: page === "home" },
+  ]}
+>
+  {page !== "home" && (
+    <a
+      class="symbol"
+      href={url(locale)}
+      aria-label={name + " · " + t(locale, "Home", "首页")}
+    >
+      <svg
+        viewBox="0 0 108 86"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+      >
+        {Array.from({ length: 27 }, (_, i) => (
+          <ellipse
+            cx="54"
+            cy="42"
+            rx={35 + Math.sin(i * 0.45) * 4}
+            ry={10 + Math.cos(i * 0.25) * 6}
+            stroke-width=".44"
+            opacity=".36"
+            transform={"rotate(" + (-39 + i * 2.9) + " 54 42)"}
+          />
+        ))}
+        <ellipse
+          cx="54"
+          cy="42"
+          rx="47"
+          ry="15"
+          stroke-width=".8"
+          transform="rotate(-29 54 42)"
+        />
+        <circle fill="currentColor" cx="90" cy="17" r="2" />
+      </svg>
+    </a>
+  )}
+  {page !== "home" &&
+    !read &&
+    (page === "chapter" ? (
+      <nav aria-label={heading}>
+        <a href={url(locale, "library/")}>{t(locale, "Library", "藏书")}</a>
+        <span>/</span>
+        <a href={url(locale, "library/" + book?.id + "/")}>{book?.id}</a>
+      </nav>
+    ) : (
+      <h1>
+        <a href={url(locale, section + "/")}>{heading}</a>
+      </h1>
+    ))}
+  {read && (
+    <>
+      <nav
+        id="route-label"
+        aria-label={t(locale, "Reading context", "阅读路径")}
+      >
+        <a href={url(locale, "latest/")}>{t(locale, "Latest", "最新")}</a>
+      </nav>
+      <div class="read-actions">
+        <button id="outline" aria-controls="contents" aria-expanded="false">
+          {t(locale, "Contents", "目录")}
+        </button>
+        <button
+          id="type"
+          aria-label={t(locale, "Typography", "字号")}
+          aria-expanded="false"
+          aria-controls="type-panel"
+        >
+          Aa
+        </button>
+        <div id="type-panel" hidden>
+          <button id="minus" aria-label={t(locale, "Decrease", "缩小")}>
+            −
+          </button>
+          <button id="default-size" title={t(locale, "Reset", "还原")}>
+            100%
+          </button>
+          <button id="plus" aria-label={t(locale, "Increase", "放大")}>
+            +
+          </button>
+        </div>
+        <button
+          id="focus"
+          aria-pressed="false"
+          title={t(locale, "Focus (F)", "专注阅读 (F)")}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 22 22"
+            stroke="currentColor"
+            stroke-width="1.6"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M2 8V2H8 M14 2H20V8 M20 14V20H14 M8 20H2V14" />
+          </svg>
+        </button>
+      </div>
+      <div id="progress"></div>
+    </>
+  )}
+  <a
+    id="lang"
+    href={url(other, path)}
+    hreflang={other}
+    aria-label={t(locale, "切换中文", "Read in English")}
+  >
+    <span aria-current={locale === "en" ? "true" : undefined}>EN</span> /{" "}
+    <span aria-current={locale === "zh" ? "true" : undefined}>中</span>
+  </a>
+</header>

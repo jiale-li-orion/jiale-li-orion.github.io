@@ -1,0 +1,74 @@
+---
+import type { PublicGraph } from "../../domain/model.ts";
+import { t, url, day, internal } from "../../site/links.ts";
+import { period } from "../trajectory/dates.ts";
+interface Props {
+  graph: PublicGraph;
+}
+const { graph } = Astro.props;
+const { locale, links } = graph;
+const lives = graph.lives.slice(0, 5);
+const standalone = lives.length ? undefined : graph.ideas[0];
+const linksByHref = new Map(
+  [...links, ...(lives[0]?.links ?? [])].map((a) => [a.href, a.label]),
+);
+const destination = url(
+  locale,
+  standalone ? "trajectory/ideas/" : "trajectory/",
+);
+---
+
+<section class="home-trajectory" data-home-path>
+  <svg class="stream-canvas" aria-hidden="true" fill="none"></svg>
+  <h2>
+    <a href={destination}>{t(locale, "Trajectory", "轨迹")}</a>
+  </h2>
+  <div class="milestones">
+    {lives.map((life, i) => (
+      <div class="moment event">
+        <a href={destination + "#l-" + life.id}>
+          <span class="home-point" aria-hidden="true"></span>
+          <time datetime={life.start}>
+            {i === 0
+              ? period(life, locale)
+              : day(life.start, locale, { month: "short", year: "numeric" })}
+          </time>
+          <h3 lang={life.lang}>{life.title}</h3>
+        </a>
+        {i === 0 && life.description && (
+          <div
+            class="description"
+            lang={life.lang}
+            set:html={internal(life.description)}
+          />
+        )}
+        {i === 0 && linksByHref.size > 0 && (
+          <div class="external">
+            {[...linksByHref].map(([href, label]) => (
+              <a {href}>{label}</a>
+            ))}
+          </div>
+        )}
+      </div>
+    ))}
+    {standalone && (
+      <div class="moment event">
+        <a href={destination + "#i-" + standalone.id}>
+          <span class="home-point" aria-hidden="true"></span>
+          <time datetime={standalone.date}>{day(standalone.date, locale)}</time>
+          <h3 lang={standalone.lang}>{standalone.title}</h3>
+        </a>
+      </div>
+    )}
+    {!lives.length && !standalone && (
+      <p class="empty">{t(locale, "No entries yet.", "暂无记录。")}</p>
+    )}
+    {!lives.length && linksByHref.size > 0 && (
+      <div class="external">
+        {[...linksByHref].map(([href, label]) => (
+          <a {href}>{label}</a>
+        ))}
+      </div>
+    )}
+  </div>
+</section>

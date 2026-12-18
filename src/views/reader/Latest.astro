@@ -1,0 +1,140 @@
+---
+import type { PublicGraph } from "../../domain/model.ts";
+import { indexGraph } from "../../relationships/index.ts";
+import { url, latestUrl, day, t } from "../../site/links.ts";
+import Blocks from "./Blocks.astro";
+import "./latest.css";
+interface Props {
+  graph: PublicGraph;
+  number: number;
+}
+const { graph, number } = Astro.props;
+const l = graph.locale,
+  tr = (en: string, zh: string) => t(l, en, zh);
+const { pages, monthFirst, placements } = indexGraph(graph);
+const months = [...monthFirst];
+const nums = Array.from({ length: pages.length }, (_, i) => i + 1).filter(
+  (n) => n === 1 || n === pages.length || Math.abs(n - number) <= 2,
+);
+---
+
+<div class="feed">
+  <nav class="calendar" aria-label={tr("Browse by date", "按月浏览")}>
+    {months.map(([month, { page, entry }], i) => (
+      <>
+        {month.slice(0, 4) !== months[i - 1]?.[0].slice(0, 4) && (
+          <h2>{month.slice(0, 4)}</h2>
+        )}
+        <a data-month={month} href={latestUrl(l, page) + "#a-" + entry.id}>
+          {day(entry.date, l, { month: "long" })}
+        </a>
+      </>
+    ))}
+  </nav>
+  <section class="feed-body">
+    {!pages.length && (
+      <p class="empty">{tr("No articles yet.", "暂无文章。")}</p>
+    )}
+    {pages[number - 1]?.map((a) => {
+      const read = url(l, "read/" + a.id + "/?via=latest&page=" + number);
+      const next = a.blocks[a.blocks.findIndex((b) => b.id === a.leadLast) + 1];
+      const memberships = placements.get(a.id) ?? [];
+      return (
+        <article
+          data-feed={a.id}
+          data-month-key={a.date.slice(0, 7)}
+          id={"a-" + a.id}
+        >
+          <div class="feed-links">
+            {memberships[0] && (
+              <a
+                href={url(
+                  l,
+                  "library/" +
+                    memberships[0].volume.id +
+                    "/" +
+                    memberships[0].chapter.id +
+                    "/#p-" +
+                    memberships[0].placement.id,
+                )}
+              >
+                <i>{memberships[0].chapter.title}</i>
+              </a>
+            )}
+            {memberships.length > 1 && (
+              <details>
+                <summary>
+                  {tr("Other volumes", "其他收录")} · {memberships.length - 1}
+                </summary>
+                {memberships.slice(1).map((p) => (
+                  <a
+                    href={url(
+                      l,
+                      "library/" +
+                        p.volume.id +
+                        "/" +
+                        p.chapter.id +
+                        "/#p-" +
+                        p.placement.id,
+                    )}
+                  >
+                    {p.chapter.title}
+                  </a>
+                ))}
+              </details>
+            )}
+            <div class="resources">
+              {a.links.map((link) => (
+                <a href={link.href}>{link.label}</a>
+              ))}
+            </div>
+          </div>
+          <time datetime={a.date}>{day(a.date, l)}</time>
+          {a.lang !== l && (
+            <span class="language-note">
+              {tr("Original in Chinese", "英文原文")}
+            </span>
+          )}
+          <h2 class="feed-title" lang={a.lang}>
+            <a href={read}>{a.title}</a>
+          </h2>
+          <Blocks article={a} locale={l} lead />
+          <a class="continue" href={read + (next ? "#b-" + next.id : "")}>
+            {next
+              ? tr("Continue reading", "继续阅读")
+              : tr("Open article", "打开文章")}
+          </a>
+        </article>
+      );
+    })}
+    {pages.length > 1 && (
+      <nav class="pagination" aria-label={tr("Pages", "分页")}>
+        {number > 1 ? (
+          <a rel="prev" href={latestUrl(l, number - 1)}>
+            {tr("Newer", "较新")}
+          </a>
+        ) : (
+          <span>{tr("Newer", "较新")}</span>
+        )}
+        {nums.map((n, i) => (
+          <>
+            {i > 0 && n - nums[i - 1] > 1 && <span>…</span>}
+            <a
+              aria-current={n === number ? "page" : undefined}
+              href={latestUrl(l, n)}
+            >
+              {n}
+            </a>
+          </>
+        ))}
+        {number < pages.length ? (
+          <a rel="next" href={latestUrl(l, number + 1)}>
+            {tr("Older", "较早")}
+          </a>
+        ) : (
+          <span>{tr("Older", "较早")}</span>
+        )}
+      </nav>
+    )}
+  </section>
+</div>

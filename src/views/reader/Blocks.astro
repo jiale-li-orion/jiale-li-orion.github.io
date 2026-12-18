@@ -1,0 +1,75 @@
+---
+import type { Entry, Locale } from "../../domain/model.ts";
+import { internal, t } from "../../site/links.ts";
+import { demoCaption } from "../../content-engine/render.ts";
+import Playback from "../../graphics/figures/playback/View.astro";
+import Space from "../../graphics/figures/space/View.astro";
+import { parameters } from "../../contracts/figures.ts";
+import "katex/dist/katex.min.css";
+import "highlight.js/styles/github.css";
+import "./prose.css";
+interface Props {
+  article: Entry;
+  locale: Locale;
+  lead?: boolean;
+}
+const { article, locale, lead } = Astro.props;
+const blocks = lead
+  ? article.blocks.slice(
+      0,
+      article.blocks.findIndex((b) => b.id === article.leadLast) + 1,
+    )
+  : article.blocks;
+const tr = (en: string, zh: string) => t(locale, en, zh);
+let number = 0;
+---
+
+<div class="prose" lang={article.lang}>
+  {blocks.map((b) => {
+    const id = article.id + "-" + b.id;
+    if (b.kind !== "md") number++;
+    const caption = b.widget ? demoCaption(b) : "";
+    return (
+      <div
+        id={(lead ? "a-" + article.id + "-" : "") + "b-" + b.id}
+        data-block={b.id}
+        class:list={["passage", { annotated: b.notes.length > 0 }]}
+      >
+        {b.widget ? (
+          <div class="demo">
+            <div class="demo-fallback" set:html={internal(b.html)} />
+            {b.widget === "playback" ? (
+              <Playback
+                id={id}
+                number={number}
+                caption={caption}
+                t={tr}
+                params={parameters(b.widget, b.params ?? {})}
+              />
+            ) : (
+              <Space id={id} number={number} caption={caption} t={tr} />
+            )}
+          </div>
+        ) : (
+          <Fragment set:html={internal(b.html)} />
+        )}
+        {b.notes.length > 0 && (
+          <div class="asides">
+            {b.notes.map((note) => (
+              <aside class="aside" id={note.id} tabindex="-1">
+                <div set:html={internal(note.html)} />
+                <a
+                  class="note-return"
+                  href={"#" + note.id.replace(/^note-/, "ref-")}
+                  aria-label={tr("Back to text", "回到正文")}
+                >
+                  ↩
+                </a>
+              </aside>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  })}
+</div>

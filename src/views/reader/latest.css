@@ -1,0 +1,183 @@
+.feed {
+  --measure: min(710px, 61.5cqw);
+  --aside-width: calc((100cqw - var(--measure)) / 2 - var(--gap));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+  padding-top: 1.9rem;
+  align-items: start;
+}
+.feed-body {
+  min-width: 0;
+}
+.calendar {
+  position: sticky;
+  top: 42px;
+  max-height: calc(100svh - 6rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+}
+.calendar h2 {
+  font-size: 1.55em;
+  font-weight: 465;
+  margin: 0 0 12px;
+}
+.calendar h2:not(:first-child) {
+  margin-top: 22px;
+}
+.calendar a {
+  font-size: 18px;
+  line-height: 1.8;
+  padding-left: 18px;
+  position: relative;
+}
+.calendar .active,
+.calendar h2.active-year {
+  color: var(--blue);
+}
+.calendar .active:before {
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.feed-body article {
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2.5em;
+  margin-bottom: 2.8em;
+}
+.feed-body time {
+  font: 15px var(--mono);
+}
+.feed-title {
+  font-size: clamp(34px, 3.25vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  margin: 0.23em 0 0.43em;
+  overflow-wrap: anywhere;
+}
+.feed-links {
+  top: var(--note-shift, 2em);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.feed-links > a {
+  display: block;
+  margin-bottom: 0.43em;
+}
+.feed-links details {
+  margin: 0.5em 0;
+  font-size: 16px;
+}
+.feed-links details a {
+  display: block;
+  color: var(--blue);
+  margin: 0.5em 0;
+}
+.feed .continue {
+  display: inline-block;
+  margin-top: 0.28em;
+}
+.pagination {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(8px, 1.65vw, 26px);
+}
+.pagination > :first-child {
+  margin-right: auto;
+}
+.pagination > :last-child {
+  margin-left: auto;
+}
+.pagination span {
+  color: var(--muted);
+}
+.pagination a:not(:is(:first-child, :last-child)) {
+  color: var(--ink);
+}
+.pagination [aria-current="page"] {
+  color: var(--blue) !important;
+  border-bottom: 1px solid;
+}
+.feed .empty {
+  color: var(--muted);
+}
+@container publication (max-width: 956px) {
+  .feed {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1em;
+  }
+  .feed-links {
+    display: flex;
+    gap: 0.55em;
+    flex-wrap: wrap;
+    font-size: 16px;
+  }
+  .feed-links:empty {
+    display: none;
+  }
+  .feed-body article {
+    display: flex;
+    flex-direction: column;
+  }
+  .feed-links {
+    order: 1;
+  }
+  .feed-body .continue {
+    order: 2;
+  }
+  .feed .language-note {
+    margin: 6px 0;
+  }
+}
+@container publication (max-width: 747px) {
+  .feed {
+    display: block;
+    padding-top: 0;
+  }
+  .calendar {
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 1em;
+    overflow: auto;
+    white-space: nowrap;
+    font-size: 15px;
+    padding: 0.55rem 0;
+    margin-bottom: 1.7rem;
+    border-block: 1px solid var(--line);
+  }
+  .calendar:empty {
+    display: none;
+  }
+  .calendar a {
+    font-size: 16px;
+    padding: 0;
+  }
+  .calendar .active:before {
+    display: none;
+  }
+  .calendar h2,
+  .calendar h2:not(:first-child) {
+    margin: 0;
+    font-size: 20px;
+  }
+  .feed-body article {
+    padding-bottom: 1.7em;
+    margin-bottom: 2.1em;
+  }
+  .feed-title {
+    font-size: clamp(30px, 7.5vw, 40px);
+  }
+  .pagination {
+    font-size: 15px;
+  }
+}

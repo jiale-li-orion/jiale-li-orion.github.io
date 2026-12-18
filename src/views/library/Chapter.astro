@@ -1,0 +1,123 @@
+---
+import type { PublicGraph, Volume, PublicChapter } from "../../domain/model.ts";
+import { indexGraph } from "../../relationships/index.ts";
+import { t, url, internal } from "../../site/links.ts";
+import BookCover from "./BookCover.astro";
+import Bookmark from "./Bookmark.astro";
+import { binding, chapterLabel, count, readAt } from "./presentation.ts";
+import "./library.css";
+interface Props {
+  graph: PublicGraph;
+  book: Volume;
+  chapter: PublicChapter;
+}
+const { graph, book, chapter } = Astro.props;
+const { locale } = graph;
+const index = indexGraph(graph);
+const href = url(locale, "library/" + book.id + "/");
+const ordinal = book.chapters.findIndex((c) => c.id === chapter.id) + 1;
+const next = book.chapters[ordinal];
+const positions = index.byChapter.get(chapter.id) ?? [];
+const date = new Intl.DateTimeFormat(locale, {
+  year: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+let sectionNumber = 0;
+---
+
+<div class="chapter" data-book={book.id}>
+  <div class="chapter-spine">
+    <a
+      class="cover"
+      href={href}
+      style={"view-transition-name: cover-" + book.id}
+      aria-label={t(locale, "Return to volume", "返回全卷")}
+    >
+      <BookCover
+        {book}
+        sizes="(max-width:760px) 22vw, (min-width:1210px) 231px, 19vw"
+      />
+      <i class="silk-ribbon" aria-hidden="true" hidden></i>
+    </a>
+    <nav aria-label={t(locale, "Chapters", "章节")}>
+      {book.chapters.map((item, i) => (
+        <a
+          href={href + item.id + "/"}
+          lang={book.lang}
+          aria-current={chapter.id === item.id ? "page" : undefined}
+        >
+          <span>{chapterLabel(i + 1)}</span>
+          {item.title}
+        </a>
+      ))}
+    </nav>
+  </div>
+  <div class="chapter-main leaves">
+    <div class="volume-no num">
+      {t(
+        locale,
+        "Chapter " + chapterLabel(ordinal),
+        "第 " + chapterLabel(ordinal) + " 章",
+      )}
+      　 /　 {count(locale, positions.length)}
+    </div>
+    <h1 lang={book.lang}>{chapter.title}</h1>
+    {chapter.intro && (
+      <div
+        class="chapter-intro"
+        lang={book.lang}
+        set:html={internal(chapter.intro)}
+      />
+    )}
+    <Bookmark {locale} book={book.id} {positions} />
+    {chapter.items.map((item) => {
+      const places = item.kind === "entry" ? [item] : item.items;
+      return (
+        <div
+          class:list={["chapter-items", { group: item.kind === "section" }]}
+          id={item.kind === "section" ? "s-" + item.id : undefined}
+        >
+          {item.kind === "section" && (
+            <h2 lang={book.lang}>
+              <span>{ordinal + "." + ++sectionNumber}</span>
+              {item.title}
+            </h2>
+          )}
+          {places.map(({ id }) => {
+            const p = index.byPosition.get(id);
+            if (!p) throw Error("Unknown public position " + id);
+            const { entry } = p;
+            return (
+              <div class="entry" id={"p-" + id} data-position={id}>
+                <h3 lang={entry.lang}>
+                  <a class="entry-link" href={readAt(locale, p)}>
+                    {entry.title}
+                  </a>
+                </h3>
+                <time datetime={entry.date}>
+                  {date.format(new Date(entry.date))}
+                </time>
+                {entry.summary && <p lang={entry.lang}>{entry.summary}</p>}
+              </div>
+            );
+          })}
+        </div>
+      );
+    })}
+    <div class="chapter-end">
+      <a href={next ? href + next.id + "/" : href}>
+        <small>
+          {next
+            ? t(locale, "Next chapter", "下一章")
+            : t(locale, "Return to volume", "返回全卷")}
+        </small>
+        <span lang={next ? book.lang : "en"}>
+          {next
+            ? chapterLabel(ordinal + 1) + "　" + next.title
+            : binding[book.id].title}
+        </span>
+      </a>
+    </div>
+  </div>
+</div>

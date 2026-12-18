@@ -1,6 +1,7 @@
 export function earliest(period, first, second, third) {
   return Math.max(0, first, second - period, third - 2 * period);
 }
+/** @param {Record<string,number>} values */
 export function experiment({ period, a1, a2, a3, b1, b2, b3 }) {
   const a = earliest(period, a1, a2, a3);
   const b = (value) => earliest(period, b1, b2, value);

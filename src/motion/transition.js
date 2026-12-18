@@ -1,3 +1,4 @@
+import { tracks, clip } from "../design-system/motion.mjs";
 import { appearance } from "../runtime/appearance.js";
 import { ease } from "../design-system/appearance.mjs";
 import { $, $$, reduced } from "../runtime/ui.js";
@@ -10,7 +11,7 @@ export function captureOrigin(link) {
     ? {
         start: origin.getBoundingClientRect(),
         book: origin.dataset.vol,
-        returning: !!cover,
+        returning: origin === cover,
       }
     : null;
 }
@@ -25,34 +26,25 @@ export function animate(motion) {
   const scale = book
     ? start.width / r.width
     : Math.max(0.5, Math.min(1, start.height / r.height));
-  const { duration, easing, distance, delay } = appearance();
-  const options = { duration, easing: ease[easing] };
-  end.animate(
-    [
-      {
-        transformOrigin: "0 0",
-        transform:
-          "translate(" +
-          (start.left - r.left) +
-          "px," +
-          (start.top - r.top) +
-          "px) scale(" +
-          scale +
-          ")",
-        opacity: book ? 1 : 0.3,
-      },
-      { transformOrigin: "0 0", transform: "none", opacity: 1 },
-    ],
-    options,
-  );
-  if (!returning)
-    $$(".leaves,.lead p,.reading,.meta").forEach((el) =>
-      el.animate(
-        [
-          { transform: "translateY(" + distance + "px)", opacity: 0 },
-          { transform: "none", opacity: 1 },
-        ],
-        { ...options, delay, fill: "backwards" },
-      ),
+  const v = appearance(),
+    data = tracks(v.trackData);
+  function startClip(el, pose) {
+    const { frames, timing } = clip(pose, data[pose.role], v, ease[v.easing]);
+    const a = el.animate(frames, timing);
+    a.id = "orion-" + pose.role;
+    a.orionPose = pose;
+  }
+  startClip(end, {
+    role: 0,
+    x: start.left - r.left,
+    y: start.top - r.top,
+    scale,
+    alpha: book ? 1 : 0.3,
+  });
+  if (!returning) {
+    $$(".leaves h1,.leaves .num,.lead p,.meta").forEach((el) =>
+      startClip(el, { role: 1 }),
     );
+    $$(".leaf,.reading").forEach((el) => startClip(el, { role: 2 }));
+  }
 }

@@ -3,13 +3,15 @@ const { t, id, number, caption } = Astro.props;
 ---
 
 <figure class="space" data-figure="space" data-instance={id}>
-  <canvas
-    tabindex="0"
-    aria-label={t(
-      "Theoretical intelligence space. Drag to turn.",
-      "理论智能空间，可拖动旋转。",
-    )}
-  ></canvas>
+  <div class="projection">
+    <canvas
+      tabindex="0"
+      aria-label={t(
+        "Theoretical intelligence space. Drag to turn.",
+        "理论智能空间，可拖动旋转。",
+      )}
+    ></canvas>
+  </div>
   <figcaption>
     <span class="num">
       {t("FIG. ", "图 ")}
@@ -21,6 +23,11 @@ const { t, id, number, caption } = Astro.props;
 </figure>
 
 <style>
+  .projection {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
   canvas {
     display: block;
     width: 100%;

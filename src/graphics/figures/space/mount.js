@@ -11,6 +11,35 @@ export default function mount(root, state, lang) {
     TAU = 2 * PI;
   let opt = appearance(),
     blue = opt.trail;
+  let scene = null,
+    loading = false,
+    failed = false,
+    alive = true,
+    quality = 1,
+    windowSize = 0,
+    spent = 0;
+  let metrics = { engine: "Canvas" },
+    last = 0;
+  function release() {
+    scene?.dispose();
+    scene = null;
+    quality = 1;
+    windowSize = spent = 0;
+  }
+  function renderer() {
+    if (opt.renderer !== "Three" || loading || scene || failed) return;
+    loading = true;
+    import("./scene.js")
+      .then(({ createScene }) => {
+        if (alive && opt.renderer === "Three") scene = createScene(opt);
+      })
+      .catch(() => {
+        failed = true;
+      })
+      .finally(() => {
+        loading = false;
+      });
+  }
   let w,
     h,
     turn = 0,
@@ -163,80 +192,110 @@ export default function mount(root, state, lang) {
         y = 226 + r * (-72 * cos(p) + 177 * sin(p));
       dot(x, y, i % 13 === 0 ? 1.35 : 0.69, i % 3 ? "#627fa867" : "#2448f279");
     }
-    shell(
-      256 - opt.spread + 8 * sin(t * 0.62) + shift,
-      243 + 9 * cos(t * 0.74) - raise,
-      158,
-      102,
-      0.44 + 0.12 * cos(0.63 * t) + 0.1 * turn,
-      -1,
-      t,
-    );
-    shell(
-      415 + opt.spread + 9 * cos(0.65 * t) - shift,
-      230 + 10 * sin(t * 0.61) + raise,
-      190,
-      99,
-      -0.54 + 0.115 * sin(0.6 * t) - 0.1 * turn,
-      1,
-      t,
-    );
-    // A new arc overtakes the older one before its predecessor disappears.
-    const clock = t / opt.arc + 0.77,
-      epoch = Math.floor(clock),
-      now = clock - epoch;
-    function arc(id, age) {
-      const [p0, p1, p2, [endX, endY]] = controlPoints(opt, id, shift, raise);
-      const point = (u) => {
-        const v = 1 - u;
-        return [
-          v * v * v * p0[0] +
-            3 * v * v * u * p1[0] +
-            3 * v * u * u * p2[0] +
-            u * u * u * endX,
-          v * v * v * p0[1] +
-            3 * v * v * u * p1[1] +
-            3 * v * u * u * p2[1] +
-            u * u * u * endY,
-        ];
-      };
-      const progress = Math.min(1, age / 1.05),
-        u = progress * (2 - progress),
-        opacity =
-          Math.min(1, age * 5) * Math.max(0, Math.min(1, 1 - (age - 1) * 1.15));
-      if (opacity <= 0.001) return;
-      g.save();
-      const path = (from, to, weight, alpha) => {
-        g.beginPath();
-        for (let i = 0; i <= 72; i++)
-          g.lineTo(...point(from + ((to - from) * i) / 72));
-        pen(blue, (weight * opt.pathWidth) / 100, alpha * opacity);
-        g.stroke();
-      };
-      path(0, u, 1.6, 0.92);
-      path(Math.max(0, u - opt.tail / 100), u, 2.5, 0.72);
-      g.globalAlpha = opacity;
-      for (let i = 1; i <= 6; i++) {
-        if (u < i * 0.14) continue;
-        const P = point(i * 0.14);
-        dot(...P, 3.5, opt.page);
-        dot(...P, 2.45, blue);
+    renderer();
+    if (scene) {
+      try {
+        metrics = scene.draw(
+          g,
+          t,
+          opt,
+          turn,
+          tilt,
+          root.dataset.editPlane === "true",
+          root.profileEnabled,
+          opt.quality === "Fixed" ? 1 : quality,
+        );
+      } catch {
+        release();
+        failed = true;
       }
-      const [x, y] = point(u);
-      glow(x, y, 21 + 4 * sin(2.4 * t), opt.light / 100);
-      dot(x, y, 5.1, blue);
-      dot(x - 1.2, y - 1.3, 1, "#dce5ff");
-      if (age > 1 && age < 1.58) {
-        const f = (age - 1) / 0.58;
-        pen(blue, 1, opacity * (1 - f) * 0.5);
-        g.beginPath();
-        g.arc(x, y, 6 + f * 19, 0, TAU);
-        g.stroke();
-      }
-      g.restore();
     }
-    arc(epoch - 1, now + 1);
-    arc(epoch, now);
+    if (!scene) {
+      metrics = {
+        engine: failed
+          ? "Canvas · fallback"
+          : loading
+            ? "Loading 3D"
+            : "Canvas",
+        width: canvas.width,
+        height: canvas.height,
+      };
+      shell(
+        256 - opt.spread + 8 * sin(t * 0.62) + shift,
+        243 + 9 * cos(t * 0.74) - raise,
+        158,
+        102,
+        0.44 + 0.12 * cos(0.63 * t) + 0.1 * turn,
+        -1,
+        t,
+      );
+      shell(
+        415 + opt.spread + 9 * cos(0.65 * t) - shift,
+        230 + 10 * sin(t * 0.61) + raise,
+        190,
+        99,
+        -0.54 + 0.115 * sin(0.6 * t) - 0.1 * turn,
+        1,
+        t,
+      );
+      // A new arc overtakes the older one before its predecessor disappears.
+      const clock = t / opt.arc + 0.77,
+        epoch = Math.floor(clock),
+        now = clock - epoch;
+      function arc(id, age) {
+        const [p0, p1, p2, [endX, endY]] = controlPoints(opt, id, shift, raise);
+        const point = (u) => {
+          const v = 1 - u;
+          return [
+            v * v * v * p0[0] +
+              3 * v * v * u * p1[0] +
+              3 * v * u * u * p2[0] +
+              u * u * u * endX,
+            v * v * v * p0[1] +
+              3 * v * v * u * p1[1] +
+              3 * v * u * u * p2[1] +
+              u * u * u * endY,
+          ];
+        };
+        const progress = Math.min(1, age / 1.05),
+          u = progress * (2 - progress),
+          opacity =
+            Math.min(1, age * 5) *
+            Math.max(0, Math.min(1, 1 - (age - 1) * 1.15));
+        if (opacity <= 0.001) return;
+        g.save();
+        const path = (from, to, weight, alpha) => {
+          g.beginPath();
+          for (let i = 0; i <= 72; i++)
+            g.lineTo(...point(from + ((to - from) * i) / 72));
+          pen(blue, (weight * opt.pathWidth) / 100, alpha * opacity);
+          g.stroke();
+        };
+        path(0, u, 1.6, 0.92);
+        path(Math.max(0, u - opt.tail / 100), u, 2.5, 0.72);
+        g.globalAlpha = opacity;
+        for (let i = 1; i <= 6; i++) {
+          if (u < i * 0.14) continue;
+          const P = point(i * 0.14);
+          dot(...P, 3.5, opt.page);
+          dot(...P, 2.45, blue);
+        }
+        const [x, y] = point(u);
+        glow(x, y, 21 + 4 * sin(2.4 * t), opt.light / 100);
+        dot(x, y, 5.1, blue);
+        dot(x - 1.2, y - 1.3, 1, "#dce5ff");
+        if (age > 1 && age < 1.58) {
+          const f = (age - 1) / 0.58;
+          pen(blue, 1, opacity * (1 - f) * 0.5);
+          g.beginPath();
+          g.arc(x, y, 6 + f * 19, 0, TAU);
+          g.stroke();
+        }
+        g.restore();
+      }
+      arc(epoch - 1, now + 1);
+      arc(epoch, now);
+    }
     function label(text, x, y, X, Y, left) {
       g.font = (cn ? "" : "italic ") + (w < 480 ? 22 : 17) + "px Text,serif";
       g.textAlign = left ? "start" : "end";
@@ -286,7 +345,47 @@ export default function mount(root, state, lang) {
         spaceTime = root.currentTime;
         turn = tilt = target = targetY = 0;
       }
+      if (!canvas.width || !canvas.height) return;
+      const now = performance.now();
       paint(spaceTime);
+      const cost = performance.now() - now,
+        interval = now - last;
+      if (scene && !slow && opt.quality === "Adaptive" && interval < 300) {
+        spent += Math.max(cost, interval * 0.73);
+        if (++windowSize >= 45) {
+          const ratio = ((spent / windowSize) * opt.fps) / 1000;
+          quality =
+            ratio > 1.12
+              ? Math.max(0.6, quality - 0.1)
+              : ratio < 0.82
+                ? Math.min(1, quality + 0.05)
+                : quality;
+          windowSize = spent = 0;
+        }
+      }
+      const stats = (root.renderStats ??= { history: [] });
+      if (stats.engine !== metrics.engine) stats.history.length = 0;
+      Object.assign(stats, metrics, {
+        cpu: cost,
+        time: now,
+        engine: metrics.engine,
+      });
+      if (!scene)
+        Object.assign(stats, {
+          gpu: null,
+          calls: null,
+          vertices: null,
+          triangles: null,
+          textureBytes: null,
+          samples: null,
+          quality: null,
+          textures: null,
+        });
+      if (last && interval > 0 && interval < 500) {
+        stats.history.push(interval);
+        if (stats.history.length > 180) stats.history.shift();
+      }
+      last = now;
     },
     () => 1000 / opt.fps - 0.85,
   );
@@ -304,6 +403,10 @@ export default function mount(root, state, lang) {
     const prior = opt;
     opt = appearance();
     blue = opt.trail;
+    if (prior.renderer !== opt.renderer || prior.sampling !== opt.sampling) {
+      release();
+      failed = false;
+    }
     if (opt.dpr !== prior.dpr) resizeCanvas();
   };
   document.addEventListener("orion:appearance", update);
@@ -340,6 +443,9 @@ export default function mount(root, state, lang) {
     }
   };
   return () => {
+    alive = false;
+    release();
+    delete root.renderStats;
     state.time = spaceTime;
     document.removeEventListener("orion:appearance", update);
     resize.disconnect();

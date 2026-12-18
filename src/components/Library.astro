@@ -1,0 +1,98 @@
+---
+import { site, items } from "../lib/content.mjs";
+import { dateLabel } from "../lib/chronology.mjs";
+import Figure from "./Figure.astro";
+import { figures } from "../figures/catalog.mjs";
+import Book from "./Book.astro";
+const { page, index, name, href, zh, t, tr } = Astro.props;
+import { volumeIds } from "../lib/catalog.mjs";
+const shelves = volumeIds.map((id) => ({
+  id,
+  first: items.find((a) => a.section === id),
+}));
+const stamp = (a) =>
+  [
+    dateLabel(a.date, zh),
+    tr(a, "tag"),
+    a.status === "draft" ? t("Draft", "草稿") : "",
+  ]
+    .filter(Boolean)
+    .join(" / ");
+---
+
+{!page ? (
+  <>
+    <section class="hero">
+      <div class="identity">
+        <div class="num">{tr(site, "focus") || "ML Systems"}</div>
+        <h1>{zh ? site.han || site.name : site.name}</h1>
+        <div class="school">
+          {tr(site, "degree")}
+          <br />
+          {tr(site, "school")}
+        </div>
+        <p>{tr(site, "intro")}</p>
+        <div class="links">
+          {site.email && (
+            <a href={"mailto:" + site.email}>{t("Email", "邮箱")}</a>
+          )}
+          {site.github && <a href={site.github}>GitHub</a>}
+          {site.cv && <a href={"/media/" + site.cv}>CV</a>}
+        </div>
+      </div>
+      <Figure
+        {t}
+        part={{
+          type: "space",
+          id: "identity",
+          number: "01",
+          caption: figures.space.caption[Number(zh)],
+        }}
+      />
+    </section>
+    <section class="shelf">
+      {shelves.map(({ id, first }) => (
+        <section class="volume">
+          <Book {id} {t} {href} {zh} />
+          <div class="side">
+            {first ? (
+              <>
+                <span class="cap">
+                  {tr(first, "tag")}
+                  {first.status === "draft" && t(" · Draft", " · 草稿")}
+                </span>
+                <a class="feature" href={href(first.path)}>
+                  <strong>{tr(first, "title")}</strong>
+                  <time datetime={first.date}>{dateLabel(first.date, zh)}</time>
+                </a>
+                <p>{tr(first, "summary")}</p>
+              </>
+            ) : (
+              <span class="cap">{t("No entries yet", "暂无内容")}</span>
+            )}
+          </div>
+        </section>
+      ))}
+    </section>
+  </>
+) : (
+  <section class="chapter">
+    <div class="cover">
+      <Book id={page} {href} {zh} {t} back />
+    </div>
+    <div class="leaves">
+      <div class="num">
+        {String(index.length).padStart(2, "0")}
+        {t(index.length === 1 ? " ENTRY" : " ENTRIES", " 篇")}
+      </div>
+      <h1>{name}</h1>
+      {index.map((a) => (
+        <a class="leaf" href={href(a.path)}>
+          <time datetime={a.date}>{stamp(a)}</time>
+          <h2>{tr(a, "title")}</h2>
+          <p>{tr(a, "summary")}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

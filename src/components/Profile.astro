@@ -1,0 +1,58 @@
+---
+import { site, timeline } from "../lib/content.mjs";
+import { dateLabel } from "../lib/chronology.mjs";
+const { zh, href, t, tr, page, name } = Astro.props;
+---
+
+<section class="bio">
+  {page === "trajectory" ? (
+    <>
+      <h1>{name}</h1>
+      {timeline.map((e) => (
+        <section class="event">
+          <time datetime={e.date}>{dateLabel(e.date, zh)}</time>
+          <h3>
+            {e.path ? (
+              <a href={href(e.path)}>{tr(e, "title")}</a>
+            ) : (
+              tr(e, "title")
+            )}
+          </h3>
+          {tr(e, "text") && <p>{tr(e, "text")}</p>}
+        </section>
+      ))}
+    </>
+  ) : (
+    <>
+      <div class="num">{name}</div>
+      <h1>{zh ? site.han || site.name : site.name}</h1>
+      {tr(site, "intro") && <p class="statement">{tr(site, "intro")}</p>}
+      {tr(site, "bio") && <p class="biography">{tr(site, "bio")}</p>}
+      <div class="links">
+        {site.email && (
+          <a href={"mailto:" + site.email}>{t("Email", "邮箱")}</a>
+        )}
+        {site.github && <a href={site.github}>GitHub</a>}
+        {site.cv && <a href={"/media/" + site.cv}>CV</a>}
+        <a href="/rss.xml" data-astro-reload>
+          RSS
+        </a>
+      </div>
+      {site.publications?.length > 0 && (
+        <section class="papers">
+          <h2>{t("Publications", "论文")}</h2>
+          {site.publications.map((p) => (
+            <div class="citation">
+              <h3>
+                {p.url ? <a href={p.url}>{tr(p, "title")}</a> : tr(p, "title")}
+              </h3>
+              <p>
+                {[tr(p, "venue"), tr(p, "role")].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
+    </>
+  )}
+</section>

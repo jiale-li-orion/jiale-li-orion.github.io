@@ -1,0 +1,56 @@
+---
+const { t, id, number, caption } = Astro.props;
+---
+
+<figure class="space" data-figure="space" data-instance={id}>
+  <canvas
+    tabindex="0"
+    aria-label={t(
+      "Theoretical intelligence space. Drag to turn.",
+      "理论智能空间，可拖动旋转。",
+    )}
+  ></canvas>
+  <figcaption>
+    <span class="num">
+      {t("FIG. ", "图 ")}
+      {number}
+    </span>
+    <i></i>
+    <span>{caption}</span>
+  </figcaption>
+</figure>
+
+<style>
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 700/460;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+
+  figcaption span:last-child {
+    font-style: italic;
+  }
+  :global(.prose) figure.space {
+    margin: 1.15em auto 1.8em;
+    width: 92%;
+  }
+  :global(.prose) .space figcaption {
+    font: italic 18px/1.5 var(--serif);
+    margin-top: 5px;
+    justify-content: center;
+    color: var(--ink);
+  }
+  @media (max-width: 570px) {
+    :global(.prose) figure.space {
+      width: 100%;
+    }
+    :global(.prose) .space figcaption {
+      font-size: 15px;
+    }
+  }
+</style>

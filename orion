@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export PATH="$HOME/.local/bin:$PATH"
+if [ -d "$HOME/.nvm/versions/node/v26.15.0/bin" ]; then
+ export PATH="$HOME/.nvm/versions/node/v26.15.0/bin:$PATH"
+fi
+mkdir -p .local
+running(){
+ [ -e .local/studio.pid ] || return 1
+ pid="$(cat .local/studio.pid)"
+ [[ "$pid" =~ ^[0-9]+$ ]] && [ "$(readlink "/proc/$pid/cwd" || :)" = "$PWD" ] && grep -qazx 'scripts/studio.mjs' "/proc/$pid/cmdline"
+}
+case "${1:-help}" in
+ start|serve)
+ if ! running; then
+ node --input-type=module <<'NODE'
+import {spawn} from 'node:child_process'
+import fs from 'node:fs'
+const log=fs.openSync('.local/studio.log','a')
+const child=spawn(process.execPath,['scripts/studio.mjs'],{detached:true,stdio:['ignore',log,log]})
+fs.writeFileSync('.local/studio.pid',String(child.pid))
+child.unref()
+NODE
+ sleep .65
+ fi
+ running && curl -sf http://127.0.0.1:4322/ >/dev/null || { tail .local/studio.log; exit 1; }
+ echo "http://127.0.0.1:4322/"
+ if [ "$1" = start ]; then
+ pswin=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+ if [ -x "$pswin" ]; then (cd /mnt/c && "$pswin" -NoProfile -Command "Start-Process 'http://127.0.0.1:4322/'")
+ elif command -v xdg-open >/dev/null; then xdg-open http://127.0.0.1:4322/; fi
+ fi;;
+ stop) if running; then kill -TERM "$pid"; fi;;
+ status) if running; then echo "Orion Studio $pid http://127.0.0.1:4322/";else echo "Stopped";fi;;
+ build) npm run build;;
+ *) echo 'Usage: ./orion start | serve | status | stop | build';;
+esac

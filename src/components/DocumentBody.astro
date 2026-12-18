@@ -1,0 +1,22 @@
+---
+import Figure from "./Figure.astro";
+const { parts, t } = Astro.props;
+---
+
+{parts.map((part) =>
+  part.kind === "heading" ? (
+    <h2 id={part.id}>{part.text}</h2>
+  ) : part.kind === "figure" ? (
+    <Figure {part} {t} />
+  ) : part.note ? (
+    <div class="annotated">
+      <Fragment set:html={part.html} />
+      <aside class="aside" id={"note-" + part.note.number}>
+        <small>{String(part.note.number).padStart(2, "0")}</small>
+        <span>{part.note.text}</span>
+      </aside>
+    </div>
+  ) : (
+    <Fragment set:html={part.html} />
+  ),
+)}

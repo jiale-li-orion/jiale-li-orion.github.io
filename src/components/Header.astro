@@ -1,0 +1,55 @@
+---
+import { sections, site } from "../lib/content.mjs";
+import { pages } from "../lib/catalog.mjs";
+import ReaderTools from "./ReaderTools.astro";
+import mark from "../../public/mark.svg?raw";
+const { item, page, p, title, name, href, zh, t } = Astro.props;
+---
+
+<header>
+  <a class="brand" href={href()}>
+    <Fragment set:html={mark} />
+    {site.brand}
+  </a>
+  <nav aria-label={t("Navigation", "导航")}>
+    {item ? (
+      <>
+        <a class="parent" href={href(page)}>
+          {name}
+        </a>
+        <span class="running">{title}</span>
+      </>
+    ) : (
+      Object.keys(pages).map((id) => (
+        <a
+          class:list={[{ chosen: page === id }]}
+          aria-current={page === id ? "page" : undefined}
+          href={href(id)}
+        >
+          {sections[id][Number(zh)]}
+        </a>
+      ))
+    )}
+  </nav>
+  {item && (
+    <div class="reading-options">
+      <ReaderTools {t} />
+    </div>
+  )}
+  <div class="tools">
+    <a id="lang" href={href(p, !zh)} hreflang={zh ? "en" : "zh-CN"}>
+      {t("ZH", "EN")}
+    </a>
+    <button
+      id="search"
+      title={t("Search ( / )", "搜索 ( / )")}
+      aria-label={t("Search", "搜索")}
+    >
+      <svg viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M15 15L21 21" />
+      </svg>
+    </button>
+  </div>
+  <div id="progress"></div>
+</header>

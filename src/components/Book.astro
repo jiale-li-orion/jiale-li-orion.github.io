@@ -1,0 +1,25 @@
+---
+import { volumes } from "../lib/catalog.mjs";
+import { engraving } from "../lib/engraving.mjs";
+import { site, sections } from "../lib/content.mjs";
+const { id, href, zh, t, back = false } = Astro.props;
+const label = sections[id][Number(zh)],
+  n = volumes[id].cover;
+---
+
+<a
+  href={back ? href() : href(id)}
+  aria-label={back ? t("Return to the shelf", "回到书架") : label}
+  class:list={["book", id]}
+  data-vol={id}
+>
+  <div class="paper">
+    <span>{site.brand.toUpperCase()}</span>
+    <b>{label}</b>
+    <Fragment set:html={engraving(n)} />
+    <span class="num">
+      {t("VOL. ", "卷 ")}
+      {String(n + 1).padStart(2, "0")}
+    </span>
+  </div>
+</a>

@@ -1,0 +1,92 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/site.css";
+import "../styles/reader.css";
+
+import "highlight.js/styles/github.css";
+import { ClientRouter } from "astro:transitions";
+import Header from "../components/Header.astro";
+import Library from "../components/Library.astro";
+import Article from "../components/Article.astro";
+import Profile from "../components/Profile.astro";
+import {
+  site,
+  items,
+  paths,
+  sections,
+  local,
+  preview,
+} from "../lib/content.mjs";
+export function getStaticPaths() {
+  return paths();
+}
+const { zh, p } = Astro.props,
+  t = (e, c) => (zh ? c : e),
+  tr = (a, key) => local(a, key, zh);
+const href = (s = "", cn = zh) => (cn ? "/zh/" : "/") + (s ? s + "/" : "");
+const page = p.split("/")[0],
+  item = items.find((a) => a.path === p);
+const name = sections[page]?.[Number(zh)],
+  title = item ? tr(item, "title") : name || site.name;
+const index = items.filter((i) => i.section === page);
+---
+
+<!doctype html>
+<html transition:animate="none" lang={zh ? "zh-CN" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} · {site.brand}</title>
+    <meta
+      name="description"
+      content={item ? tr(item, "summary") : tr(site, "intro")}
+    />
+    <meta property="og:title" content={title + " · " + site.brand} />
+    <meta
+      property="og:description"
+      content={item ? tr(item, "summary") : tr(site, "intro")}
+    />
+    {preview && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="icon" href="/mark.svg" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" />
+    <link rel="canonical" href={new URL(href(p), Astro.site)} />
+    <link
+      rel="alternate"
+      hreflang={zh ? "en" : "zh-CN"}
+      href={new URL(href(p, !zh), Astro.site)}
+    />
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class:list={[{ article: !!item }]} data-page={page}>
+    <a class="skip" href="#main">
+      {t("Skip to content", "跳至正文")}
+    </a>
+    <Header {item} {page} {p} {title} {name} {href} {zh} {t} />
+    <main id="main">
+      {item ? (
+        <Article {item} {index} {name} {title} {href} {zh} {t} {tr} />
+      ) : page === "about" || page === "trajectory" ? (
+        <Profile {page} {name} {t} {tr} {zh} {href} />
+      ) : (
+        <Library {page} {index} {name} {href} {zh} {t} {tr} />
+      )}
+    </main>
+    <dialog id="finder" aria-label={t("Search", "搜索")}>
+      <form method="dialog">
+        <input
+          type="search"
+          autocomplete="off"
+          id="query"
+          aria-label={t("Search", "搜索")}
+          placeholder={t("Search titles and notes", "查找标题与笔记")}
+        />
+        <button>Esc</button>
+      </form>
+      <section id="results"></section>
+    </dialog>
+    <script>
+      import "../lib/interface.js";
+    </script>
+  </body>
+</html>

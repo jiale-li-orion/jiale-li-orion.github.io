@@ -8,6 +8,12 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: { inlineStylesheets: "never" },
   vite: {
+    // Match Astro's hashed assets so the publication validator also checks workers.
+    worker: {
+      rolldownOptions: {
+        output: { entryFileNames: "_astro/[name].[hash].js" },
+      },
+    },
     server: {
       fs: {
         deny: [

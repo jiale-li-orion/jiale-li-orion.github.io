@@ -4,6 +4,7 @@ import { bodies, camera, clamp } from "./field-geometry.mjs";
 import { trace } from "./trace-paths.mjs";
 import { foreground, horizon, reveal } from "./horizon.js";
 import { transmission } from "./opacity-map.mjs";
+import { createForecast } from "./forecast.js";
 import { canvasFields } from "./canvas-renderer.js";
 
 export default function mount(root, state, lang) {
@@ -34,7 +35,8 @@ export default function mount(root, state, lang) {
     samples = 0,
     spent = 0,
     last = 0;
-  const sample = trace(),
+  const forecast = createForecast(),
+    sample = trace(),
     drawing = canvasFields(),
     volume = transmission();
   const pointer = { x: 350, y: 230, gain: 0 };
@@ -60,7 +62,8 @@ export default function mount(root, state, lang) {
       .then(({ createScene }) => {
         if (alive && v.renderer === "Three") scene = createScene(v);
       })
-      .catch(() => {
+      .catch((error) => {
+        console.warn("3D unavailable, using Canvas", error);
         failed = true;
       })
       .finally(() => {
@@ -68,18 +71,20 @@ export default function mount(root, state, lang) {
         held = null;
       });
   }
-  function paint(flat, locked) {
+  function paint(flat, locked, mark) {
     renderer();
     const view = camera(v, time, turn, tilt, flat);
     const frame = {
       v,
       volume,
+      forecast: locked || loading ? null : forecast,
       t: time,
       view,
       shapes: bodies(v, time),
       journey: sample(v, time, view, pointer, flat),
       pointer,
     };
+    mark?.("geometry");
     for (const ctx of [g, bg]) {
       ctx.setTransform(front.width / 700, 0, 0, front.height / 460, 0, 0);
       ctx.clearRect(0, 0, 700, 460);
@@ -89,13 +94,14 @@ export default function mount(root, state, lang) {
     }
     horizon(bg, frame);
     reveal(bg, frame);
+    mark?.("backdrop");
     let stats;
     if (scene) {
       try {
         stats = scene.draw(
           front,
           frame,
-          root.profileEnabled,
+          mark,
           locked || v.quality === "Fixed" ? 1 : quality,
         );
       } catch {
@@ -104,7 +110,7 @@ export default function mount(root, state, lang) {
       }
     }
     if (!scene) {
-      drawing(bg, frame);
+      const points = drawing(bg, frame, mark);
       stats = {
         engine: failed
           ? "Canvas · fallback"
@@ -114,7 +120,8 @@ export default function mount(root, state, lang) {
         width: front.width,
         height: front.height,
         gpu: null,
-        points: null,
+        points,
+        backend: "Canvas 2D",
         lines: null,
         calls: null,
         vertices: null,
@@ -125,6 +132,7 @@ export default function mount(root, state, lang) {
         textures: null,
       };
     }
+    mark?.("draw");
     foreground(g, frame, words, width);
     return stats;
   }
@@ -168,6 +176,8 @@ export default function mount(root, state, lang) {
     (delta, slow) => {
       const flat = root.dataset.editPlane === "true";
       const locked = Number.isFinite(root.currentTime);
+      const probe = root.frameProbe;
+      probe?.begin();
       evolve(delta, slow, locked);
       if (!front.width || !front.height) return;
       // The editor can hold, scrub or compare exact times. A held frame is
@@ -175,10 +185,13 @@ export default function mount(root, state, lang) {
       if (locked && held?.time === time && held.flat === flat && !scene?.lost())
         return;
       held = locked ? { time, flat } : null;
-      const now = performance.now(),
-        metrics = paint(flat, locked),
-        cost = performance.now() - now,
-        interval = now - last;
+      const now = performance.now();
+      probe?.mark("motion", now);
+      const metrics = paint(flat, locked, probe?.mark);
+      const end = performance.now();
+      probe?.finish(end, metrics.engine, v.fps, delta === 0);
+      const cost = end - now;
+      const interval = now - last;
       if (
         scene &&
         !slow &&
@@ -193,7 +206,7 @@ export default function mount(root, state, lang) {
         if (++samples >= (quality === 1 ? 24 : 60)) {
           const ratio = ((spent / samples) * v.fps) / 1000;
           quality =
-            ratio > 1.10
+            ratio > 1.1
               ? Math.max(0.72, quality - 0.14)
               : ratio < 0.89
                 ? Math.min(1, quality + 0.045)
@@ -202,15 +215,23 @@ export default function mount(root, state, lang) {
         }
       }
       const stats = (root.renderStats ??= { history: [] });
-      if (stats.engine !== metrics.engine) stats.history.length = 0;
-      Object.assign(stats, metrics, { cpu: cost, time: now });
+      if (stats.engine !== metrics.engine || delta === 0) {
+        stats.history.length = 0;
+        last = 0;
+      }
+      Object.assign(stats, metrics, {
+        cpu: cost,
+        time: now,
+        forecastHits: forecast.hits,
+        forecastMisses: forecast.misses,
+      });
       if (last && interval > 0 && interval < 500) {
         stats.history.push(interval);
         if (stats.history.length > 180) stats.history.shift();
       }
       last = now;
     },
-    () => 1000 / v.fps - 0.85,
+    () => 1000 / v.fps,
   );
   function resize() {
     held = null;
@@ -307,6 +328,7 @@ export default function mount(root, state, lang) {
   return () => {
     alive = false;
     release();
+    forecast.dispose();
     stop();
     observer.disconnect();
     back.remove();

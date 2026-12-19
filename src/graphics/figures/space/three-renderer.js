@@ -1,5 +1,6 @@
-import * as T from "three";
-import { swarmingField } from "./particle-shaders.js";
+import { texture } from "./gl.js";
+import { Group, OrthographicCamera, PerspectiveCamera } from "three";
+import { createFields } from "./particle-shaders.js";
 import { cols, rows } from "./opacity-map.mjs";
 import { ribbons } from "./ribbon-mesh.js";
 
@@ -63,77 +64,86 @@ export function createScene(o) {
   const gl =
     context(msaa, adaptive) ?? (adaptive ? context(false, false) : null);
   if (!gl) throw Error("WebGL2 unavailable");
-  const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true });
-  const gpu = timer(gl),
-    scene = new T.Scene(),
-    world = new T.Group();
-  const ortho = new T.OrthographicCamera(-350, 350, 230, -230, 1, 3000),
-    persp = new T.PerspectiveCamera(36, 700 / 460, 1, 3000);
-  const volumeMap = new T.DataTexture(null, cols, rows);
-  volumeMap.minFilter = volumeMap.magFilter = T.LinearFilter;
-  const currents = [swarmingField(-1, volumeMap), swarmingField(1, volumeMap)];
-  world.add(...currents.flatMap((m) => m.meshes));
-  scene.add(world);
-  const drawPath = ribbons(world, volumeMap);
+  try {
+    return createPasses(canvas, gl);
+  } catch (error) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    throw error;
+  }
+}
+function createPasses(canvas, gl) {
+  const gpu = timer(gl);
+  const ortho = new OrthographicCamera(-350, 350, 230, -230, 1, 3000);
+  const persp = new PerspectiveCamera(36, 700 / 460, 1, 3000);
+  const world = new Group();
+  // Eye-space group: the two cameras look down -Z without a rotation.
+  const fields = createFields(gl);
+  const path = ribbons(gl);
+  const volumeMap = texture(gl, 0, false);
   const stats = {
     engine: "Three.js",
+    backend: "WebGL2",
     gpu: null,
-    textures: 0,
-    textureBytes: 0,
+    textures: 5,
     samples: gl.getParameter(gl.SAMPLES),
   };
-  let error = false;
-  renderer.debug.onShaderError = (_, program, vs, fs) => {
-    error = true;
-    console.warn(
-      "Space program:",
-      gl.getProgramInfoLog(program),
-      gl.getShaderInfoLog(vs),
-      gl.getShaderInfoLog(fs),
-    );
-  };
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(
+    gl.SRC_ALPHA,
+    gl.ONE_MINUS_SRC_ALPHA,
+    gl.ONE,
+    gl.ONE_MINUS_SRC_ALPHA,
+  );
   canvas.setAttribute("aria-hidden", "true");
   canvas.className = "field-surface";
   return {
     lost: () => gl.isContextLost(),
-    draw(front, frame, profile, quality) {
+    draw(front, frame, mark, quality) {
       if (gl.isContextLost()) throw Error("Lost WebGL context");
       const { v, view, journey } = frame;
-      const width = Math.max(1, Math.round(front.width * quality)),
-        height = Math.max(1, Math.round(front.height * quality));
-      if (width !== canvas.width || height !== canvas.height)
-        renderer.setSize(width, height, false);
+      const width = Math.max(1, Math.round(front.width * quality));
+      const height = Math.max(1, Math.round(front.height * quality));
+      if (width !== canvas.width || height !== canvas.height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
       const cam = view.perspective ? persp : ortho;
-      cam.position.z = view.focal;
       if (view.perspective)
         cam.fov = (Math.atan(230 / view.focal) * 360) / Math.PI;
       cam.zoom = view.zoom;
       cam.updateProjectionMatrix();
       world.rotation.set(view.pitch, view.yaw, 0, "YXZ");
+      world.position.z = -view.focal;
+      world.updateMatrix();
       frame.volume.clear();
-      for (let i = 0; i < 2; i++) currents[i].update(frame, width);
+      fields.update(frame);
       frame.volume.resolve(v);
-      volumeMap.image.data = frame.volume.data;
-      volumeMap.needsUpdate = true;
-      drawPath(frame, width);
-      if (profile) gpu.begin();
-      renderer.render(scene, cam);
-      stats.gpu = profile ? gpu.end() : null;
-      if (error) throw Error("Shader compilation failed");
+      volumeMap.upload(cols, rows, frame.volume.data);
+      path.update(frame);
+      mark?.("field");
+      if (mark) gpu.begin();
+      try {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        fields.draw(frame, width, cam, world);
+        path.draw(frame, width, cam, world);
+      } finally {
+        stats.gpu = mark ? gpu.end() : null;
+      }
       if (!canvas.isConnected) front.after(canvas);
-      const { calls, triangles, points, lines } = renderer.info.render;
-      const vertices =
-        2 * currents[0].vertices +
-        points +
-        2 * (journey.main.length + journey.branch.length);
+      const [a, b] = fields.layers;
+      const points = a.points + b.points;
       return Object.assign(stats, {
-        calls,
+        calls: 5,
         points,
-        lines,
-        textures: 5,
-        textureBytes: 2 * currents[0].bytes + frame.volume.data.byteLength,
-        vertices,
-        triangles,
+        lines: a.lines + b.lines,
+        vertices:
+          a.vertices +
+          b.vertices +
+          points +
+          2 * (journey.main.length + journey.branch.length),
+        textureBytes: a.bytes + b.bytes + frame.volume.data.byteLength,
+        triangles: path.triangles,
         width,
         height,
         quality,
@@ -141,17 +151,12 @@ export function createScene(o) {
     },
     dispose() {
       canvas.remove();
-      currents.forEach((c) => c.dispose());
       gpu.dispose();
+      fields.dispose();
+      path.dispose();
       volumeMap.dispose();
-      const geometries = new Set();
-      world.traverse((m) => {
-        if (m.geometry) geometries.add(m.geometry);
-        m.material?.dispose();
-      });
-      geometries.forEach((g) => g.dispose());
-      renderer.dispose();
-      if (!gl.isContextLost()) renderer.forceContextLoss();
+      if (!gl.isContextLost())
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

@@ -1,8 +1,9 @@
-export function observeFrames(element, draw, interval = () => 15.8) {
+export function observeFrames(element, draw, interval = () => 1000 / 60) {
   let dead = false,
     inView = false,
     raf = 0,
-    last = null;
+    last = null,
+    due = 0;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function frame(n) {
     if (dead || !inView || document.hidden) {
@@ -11,10 +12,11 @@ export function observeFrames(element, draw, interval = () => 15.8) {
     }
     const slow = reducedMotion.matches,
       elapsed = last === null ? 0 : n - last;
-    if (
-      last === null ||
-      elapsed >= (slow ? Math.max(60, interval()) : interval())
-    ) {
+    const step = slow ? Math.max(60, interval()) : interval();
+    // Carry sub-frame overshoot. Restarting the interval on every draw
+    // would quantize a 60 Hz target to 48 Hz on a 144 Hz panel.
+    if (last === null || n + 0.5 >= due) {
+      due = (last === null || n - due >= step ? n : due) + step;
       last = n;
       draw(Math.min(50, elapsed), slow);
     }

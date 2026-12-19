@@ -6,6 +6,7 @@ import { clamp, mix } from "./field-geometry.mjs";
 export const cols = 100,
   rows = 66;
 export function transmission() {
+  const point = [0, 0, 0];
   const density = new Float32Array(cols * rows * 4);
   const data = new Uint8Array(density.length);
   const add = (i, amount, a, b, c, d) => {
@@ -29,6 +30,7 @@ export function transmission() {
           mix(first[i], second[i], f),
           mix(first[i + 1], second[i + 1], f),
           mix(first[i + 2], second[i + 2], f),
+          point,
         );
         const u = (x * cols) / 700 - 0.5,
           v = (y * rows) / 460 - 0.5;
@@ -59,6 +61,7 @@ export function transmission() {
     }
   }
   // Match the GPU's bilinear filtering, including the half-texel offset.
+  const sample = (p, dz) => mix(data[p], data[p + 1], dz);
   function at(x, y, z) {
     const u = clamp((x * cols) / 700 - 0.5, 0, cols - 1.001);
     const v = clamp((y * rows) / 460 - 0.5, 0, rows - 1.001);
@@ -70,11 +73,10 @@ export function transmission() {
     const dx = u - l,
       dy = v - k,
       dz = depth - slice;
-    const sample = (p) => mix(data[p], data[p + 1], dz);
     return (
       mix(
-        mix(sample(i), sample(i + 4), dx),
-        mix(sample(i + cols * 4), sample(i + cols * 4 + 4), dx),
+        mix(sample(i, dz), sample(i + 4, dz), dx),
+        mix(sample(i + cols * 4, dz), sample(i + cols * 4 + 4, dz), dx),
         dy,
       ) / 255
     );

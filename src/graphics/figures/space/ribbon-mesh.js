@@ -1,13 +1,14 @@
-import * as T from "three";
+import { program } from "./gl.js";
 import { ink, transmissionGLSL } from "./particle-shaders.js";
 
 // A projected ribbon keeps the same visual thickness at grazing angles.
 // A narrow paper keyline keeps the probe readable in the crossing.
 const vertex = `
 ${transmissionGLSL}
-attribute vec3 tangentDir;
-attribute vec3 style;
-varying vec3 v;
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 tangentDir;
+layout(location=2) in vec3 style;
+out vec3 v;
 uniform float size;
 void main(){
   vec4 eye=modelViewMatrix*vec4(position,1.);
@@ -26,37 +27,40 @@ const fragment = `
 uniform vec3 pigment,paper;
 uniform float aa;
 
-varying vec3 v;
+in vec3 v;
 void main(){
   float d=abs(v.x)-v.y;
   float core=1.-smoothstep(-aa*.5,aa*.5,d);
   float envelope=1.-smoothstep(1.-aa*.5,1.+aa*.5,d);
-  gl_FragColor=vec4(mix(paper,pigment,core),v.z*mix(envelope*.62,1.,core));
+  outColor=vec4(mix(paper,pigment,core),v.z*mix(envelope*.62,1.,core));
 }`;
-export function ribbons(group, volumeMap) {
+export function ribbons(gl) {
+  const shader = program(gl, vertex, fragment);
   const limit = 256;
-  const g = new T.BufferGeometry();
-  const positions = new Float32Array(12 * limit),
-    tangents = new Float32Array(12 * limit),
-    style = new Float32Array(12 * limit);
-  for (const [key, a, stride] of [
-    ["position", positions, 3],
-    ["tangentDir", tangents, 3],
-    ["style", style, 3],
-  ])
-    g.setAttribute(
-      key,
-      new T.BufferAttribute(a, stride).setUsage(T.DynamicDrawUsage),
-    );
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const data = new Float32Array(2 * limit * 2 * 9);
+  const vertices = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+  gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+  for (let i = 0; i < 3; i++) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, 12 * i);
+  }
   const indices = new Uint16Array(12 * limit);
-  g.setIndex(new T.BufferAttribute(indices, 1));
-  let split = -1;
-  function topology(count) {
-    if (split === count) return;
-    split = count;
+  const elements = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+  let split = -1,
+    count = 0,
+    prior,
+    pigment,
+    paper;
+  function topology(branch) {
+    if (split === branch) return;
+    split = branch;
     let j = 0;
     for (let i = 0; i < limit * 2 - 1; i++) {
-      if (i === count - 1) continue;
+      if (i === branch - 1) continue;
       const a = i * 2;
       indices[j++] = a;
       indices[j++] = a + 1;
@@ -65,71 +69,64 @@ export function ribbons(group, volumeMap) {
       indices[j++] = a + 1;
       indices[j++] = a + 3;
     }
-    g.index.needsUpdate = true;
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.DYNAMIC_DRAW);
   }
-  const u = {
-    volumeMap: { value: volumeMap },
-    focal: { value: 0 },
-    pigment: { value: null },
-    paper: { value: null },
-    size: { value: 1 },
-    aa: { value: 1 },
-  };
-  {
-    const m = new T.Mesh(
-      g,
-      new T.ShaderMaterial({
-        uniforms: u,
-        vertexShader: vertex,
-        fragmentShader: fragment,
-        side: T.DoubleSide,
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-      }),
-    );
-    m.material.forceSinglePass = true;
-    m.renderOrder = 2;
-    m.frustumCulled = false;
-    group.add(m);
-  }
-  let old;
-  return ({ v, journey, view }, width) => {
-    u.focal.value = view.focal;
-    if (v !== old) {
-      u.pigment.value = ink(v.trail);
-      u.paper.value = ink(v.page);
-      old = v;
-    }
-    u.aa.value = Math.max(0.62, 700 / width);
-    u.size.value = (0.735 * v.pathWidth) / 100 + 0.14 * u.aa.value;
-    let index = 0;
-    for (const line of [journey.branch, journey.main]) {
-      if (!line.length) continue;
-      if (line.length > limit) throw Error("Track exceeds buffer");
-      for (let i = line.length - 1; i >= 0; i--) {
-        const { p, alpha, width } = line[i],
-          a = line[Math.max(i - 1, 0)].p,
-          b = line[Math.min(line.length - 1, i + 1)].p;
-        for (let j = 0; j < 2; j++) {
-          const k = index * 3,
-            l = index * 3;
-          positions[k] = p[0];
-          positions[k + 1] = p[1];
-          positions[k + 2] = p[2];
-          tangents[k] = b[0] - a[0];
-          tangents[k + 1] = b[1] - a[1];
-          tangents[k + 2] = b[2] - a[2];
-          style[l] = j ? 1 : -1;
-          style[l + 1] = alpha;
-          style[l + 2] = width;
-
-          index++;
+  gl.bindVertexArray(null);
+  return {
+    update({ v, journey }) {
+      if (v !== prior) {
+        pigment = ink(v.trail);
+        paper = ink(v.page);
+        prior = v;
+      }
+      let k = 0;
+      count = 0;
+      for (const line of [journey.branch, journey.main]) {
+        if (!line.length) continue;
+        if (line.length > limit) throw Error("Track exceeds buffer");
+        count += 6 * (line.length - 1);
+        for (let i = line.length - 1; i >= 0; i--) {
+          const { p, alpha, width } = line[i];
+          const a = line[Math.max(0, i - 1)].p,
+            b = line[Math.min(line.length - 1, i + 1)].p;
+          for (let j = 0; j < 2; j++) {
+            data[k++] = p[0];
+            data[k++] = p[1];
+            data[k++] = p[2];
+            data[k++] = b[0] - a[0];
+            data[k++] = b[1] - a[1];
+            data[k++] = b[2] - a[2];
+            data[k++] = j ? 1 : -1;
+            data[k++] = alpha;
+            data[k++] = width;
+          }
         }
       }
-    }
-    topology(journey.branch.length);
-    g.setDrawRange(0, 6 * (index / 2 - (split ? 2 : 1)));
-    for (const a of Object.values(g.attributes)) a.needsUpdate = true;
+      gl.bindVertexArray(vao);
+      topology(journey.branch.length);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+      if (k) gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, k);
+    },
+    draw({ v, view }, width, camera, world) {
+      shader.bind(camera, world);
+      const { u } = shader;
+      const aa = Math.max(0.62, 700 / width);
+      gl.uniform3fv(u.pigment, pigment);
+      gl.uniform3fv(u.paper, paper);
+      gl.uniform1f(u.focal, view.focal);
+      gl.uniform1f(u.aa, aa);
+      gl.uniform1f(u.size, (0.735 * v.pathWidth) / 100 + 0.14 * aa);
+      gl.bindVertexArray(vao);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    },
+    get triangles() {
+      return count / 3;
+    },
+    dispose() {
+      shader.dispose();
+      gl.deleteBuffer(vertices);
+      gl.deleteBuffer(elements);
+      gl.deleteVertexArray(vao);
+    },
   };
 }

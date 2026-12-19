@@ -5,7 +5,8 @@ import { clamp, ease } from "./field-geometry.mjs";
 // Use the same samples and clocks even while the GPU module loads.
 export function canvasFields() {
   let layers, prior;
-  return function drawing(g, frame) {
+  const point = [0, 0, 0];
+  return function drawing(g, frame, mark) {
     const { v, shapes, view, journey, volume } = frame;
     if (
       !layers ||
@@ -20,26 +21,33 @@ export function canvasFields() {
       volume.accumulate(view, layer, layer.lines);
     }
     volume.resolve(v);
+    mark?.("field");
     for (let i = 0; i < 2; i++) {
       const layer = layers[i],
         { lines, particles, steps, rows } = layer;
       const ink = i ? v.machine : v.human;
       const paths = Array.from({ length: 12 }, () => new Path2D());
       for (let row = 0; row < rows; row++) {
-        let prev;
+        let prevX, prevY;
         for (let j = 0; j <= steps; j++) {
           const a = 4 * (row * (steps + 1) + j);
-          const [x, y, z] = view.project(lines[a], lines[a + 1], lines[a + 2]);
-          if (prev && lines[a + 3] > 0.03) {
+          const [x, y, z] = view.project(
+            lines[a],
+            lines[a + 1],
+            lines[a + 2],
+            point,
+          );
+          if (j && lines[a + 3] > 0.03) {
             const light =
               (0.48 + 1.04 * ease((z + 118) / 236)) *
               (0.22 + 0.78 * volume.at(x, y, z));
             const path =
               paths[clamp(Math.floor(lines[a + 3] * light * 9), 0, 11)];
-            path.moveTo(prev[0], prev[1]);
+            path.moveTo(prevX, prevY);
             path.lineTo(x, y);
           }
-          prev = [x, y];
+          prevX = x;
+          prevY = y;
         }
       }
       g.strokeStyle = ink;
@@ -56,6 +64,7 @@ export function canvasFields() {
           particles[a],
           particles[a + 1],
           particles[a + 2],
+          point,
         );
         const near = ease((z + 118) / 236);
         g.globalAlpha = clamp(
@@ -91,5 +100,6 @@ export function canvasFields() {
       }
     }
     g.globalAlpha = 1;
+    return (layers[0].particles.length + layers[1].particles.length) / 4;
   };
 }

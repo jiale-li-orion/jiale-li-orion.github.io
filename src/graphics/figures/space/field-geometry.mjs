@@ -66,14 +66,13 @@ export function camera(v, t, turn = 0, tilt = 0, flat = false) {
     };
     zoom = Math.min(zoom, 342 / extent(axis(0)), 222 / extent(axis(3)));
   }
-  function project(x, y, z) {
+  function project(x, y, z, out = []) {
     const depth = m[6] * x + m[7] * y + m[8] * z;
     const k = perspective ? (zoom * focal) / (focal - depth) : zoom;
-    return [
-      350 + k * (m[0] * x + m[1] * y + m[2] * z),
-      230 - k * (m[3] * x + m[4] * y + m[5] * z),
-      depth,
-    ];
+    out[0] = 350 + k * (m[0] * x + m[1] * y + m[2] * z);
+    out[1] = 230 - k * (m[3] * x + m[4] * y + m[5] * z);
+    out[2] = depth;
+    return out;
   }
   // Reverse projection at the probe's eye-space depth, for pointer forces.
   function unproject(x, y, z) {
@@ -158,12 +157,13 @@ export function current(v, t, side) {
     const shear = 0.26 * sin(phase + side);
     const breadth = ratio * (0.32 + 0.135 * r + 0.03 * cos(phase));
     const shift = r * r * side;
+    const a = extent * r,
+      lip = v.depth * 0.43 * sin(PI * r);
     return function at(u, out = [], i = 0) {
       const c = cos(u),
         s = sin(u);
       const wave = sin(2 * u + phase),
         fold = sin(3 * u - 0.54 * time + r * 4);
-      const a = extent * r;
       const x = a * (c + 0.076 * flex * wave) - 22 * shift;
       const y =
         a *
@@ -174,7 +174,7 @@ export function current(v, t, side) {
       // through the body, so a tracer changes depth twice per turn.
       const z =
         r * v.depth * (side * 0.72 * s + 0.43 * c + 0.36 * flex * wave) +
-        v.depth * 0.43 * sin(PI * r) * cos(2 * u - side * time + 3 * r);
+        lip * cos(2 * u - side * time + 3 * r);
       // Wind nearby trajectories around a small eddy. Its influence
       // vanishes continuously so the outer orbits keep their tilt.
       const distance = (x * x * 0.37 + y * y) / 1030;
@@ -242,6 +242,7 @@ export function wind(v, shape, lane) {
   const w = lane + 0.024 * sin(lane * 21 + 0.51 * phase);
   const tuft = sin(lane * 127.24 + side);
   const feather = cos(8 * lane + phase * 0.56) * 0.52 + 0.48 * tuft;
+  const plumeOffset = 12 * feather + 13 * sin(w * 5);
   const cx = center[0] * dir,
     cy = (center[1] + 10) * dir;
   return (u, out = [], i = 0) => {
@@ -251,12 +252,13 @@ export function wind(v, shape, lane) {
     const a = (x + 120) / 145;
     const spread = 0.56 + 0.44 * cos(a * 0.95);
     const swellPhase = phase - 1.53 * a + 2.9 * w;
+    const wave = sin(swellPhase);
     const y =
       x * 0.32 +
       w * (130 * spread + 16 * a) -
       8 +
       strength *
-        (14 * sin(swellPhase) +
+        (14 * wave +
           12 * sin(3.5 * a - 0.52 * phase + w * 5) +
           8 * sin(4.7 * a - 0.8 * phase) * w +
           3 * sin(6 * a + phase - w * 3) +
@@ -275,7 +277,7 @@ export function wind(v, shape, lane) {
         c * dx -
         1.12 * s * dy +
         tip * (29 * feather - 101 * w) -
-        flare * (12 * feather + 13 * sin(w * 5)));
+        flare * plumeOffset);
     out[i + 1] =
       dir *
         (cy +
@@ -288,7 +290,7 @@ export function wind(v, shape, lane) {
       center[2] +
       dir *
         v.depth *
-        (0.5 * sin(swellPhase) +
+        (0.5 * wave +
           0.34 * cos(3.4 * a + 0.46 * phase) +
           0.65 * (w - 0.5) +
           (0.38 * sin(5 * w + 2 * a - phase)) / (1 + r2));

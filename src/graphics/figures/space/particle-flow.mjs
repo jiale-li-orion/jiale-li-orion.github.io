@@ -29,41 +29,16 @@ export function counts(v) {
   };
 }
 
-// One shared sampling grid for the strands, particle transport and
-// reduced Canvas renderer. The fourth component is local ink coverage.
-export function flow(v, side, low = false) {
-  const { rings, lanes, plumes, steps, dots } = counts(v);
-  const count = low ? Math.min(2700, dots) : dots;
+// Shared by the main thread and the look-ahead worker. No seed buffer
+// or rendering state is needed to evaluate a time slice.
+export function sampler(v, side) {
+  const { rings, lanes, plumes, steps } = counts(v);
   const stride = steps + 1,
     rows = rings + lanes + plumes;
-  const length = rows * stride * 4;
-  const lines = low ? new Float32Array(length) : null,
-    particles = low ? new Float32Array(count * 4) : null;
   const envelope = Float32Array.from(
     { length: stride },
     (_, j) => Math.sin((Math.PI * j) / steps) ** 1.5,
   );
-  const seeds = new Float32Array(count * 8),
-    random = randomSource(71345 + side);
-  for (let i = 0; i < count; i++) {
-    const k = i * 8;
-    const open = random() < 0.245;
-    const row = open
-      ? rings + Math.floor(random() * (lanes + plumes))
-      : Math.floor(Math.sqrt(random()) * rings);
-    const r = (row + 0.5) / rings;
-    const jitter = open ? 5 : (0.45 + 11 * r * r) * (0.25 + random());
-    seeds[k] = row;
-    seeds[k + 1] = random();
-    // Differential rotation. Inner tracers move faster than outer ones.
-    seeds[k + 2] =
-      (open ? 0.103 : (-side * 0.094) / (0.7 + r)) * (0.72 + random() * 0.56);
-    seeds[k + 3] = (random() + random() - 1) * jitter * 1.6;
-    seeds[k + 4] = (random() + random() - 1) * jitter;
-    seeds[k + 5] = (random() + random() - 1) * jitter * 2;
-    seeds[k + 6] = 0.14 + 0.86 * random() ** 3;
-    seeds[k + 7] = random() * tau;
-  }
   function sample(lines, v, t) {
     const shape = current(v, t, side);
     const angle = bounds.angle(t),
@@ -124,14 +99,49 @@ export function flow(v, side, low = false) {
       }
     }
   }
+  return sample;
+}
+
+// One shared sampling grid for the strands, particle transport and
+// reduced Canvas renderer. The fourth component is local ink coverage.
+export function flow(v, side, low = false) {
+  const { rings, lanes, plumes, steps, dots } = counts(v);
+  const count = low ? Math.min(2700, dots) : dots;
+  const stride = steps + 1,
+    rows = rings + lanes + plumes;
+  const length = rows * stride * 4;
+  const lines = low ? new Float32Array(length) : null,
+    particles = low ? new Float32Array(count * 4) : null;
+  const sample = sampler(v, side);
+  const seeds = new Float32Array(count * 8),
+    random = randomSource(71345 + side);
+  for (let i = 0; i < count; i++) {
+    const k = i * 8;
+    const open = random() < 0.245;
+    const row = open
+      ? rings + Math.floor(random() * (lanes + plumes))
+      : Math.floor(Math.sqrt(random()) * rings);
+    const r = (row + 0.5) / rings;
+    const jitter = open ? 5 : (0.45 + 11 * r * r) * (0.25 + random());
+    seeds[k] = row;
+    seeds[k + 1] = random();
+    // Differential rotation. Inner tracers move faster than outer ones.
+    seeds[k + 2] =
+      (open ? 0.103 : (-side * 0.094) / (0.7 + r)) * (0.72 + random() * 0.56);
+    seeds[k + 3] = (random() + random() - 1) * jitter * 1.6;
+    seeds[k + 4] = (random() + random() - 1) * jitter;
+    seeds[k + 5] = (random() + random() - 1) * jitter * 2;
+    seeds[k + 6] = 0.14 + 0.86 * random() ** 3;
+    seeds[k + 7] = random() * tau;
+  }
   // Interpolate the same snapshots on Canvas to avoid evaluating every
   // trigonometric orbit at the display refresh rate.
   const timeline = low ? slices({ length, sample }, side) : null;
-  function advance({ v, t }) {
+  function advance({ v, t, forecast }) {
     const {
       buffers: [a, b],
       fraction,
-    } = timeline(v, t);
+    } = timeline(v, t, forecast);
     for (let i = 0; i < length; i++)
       lines[i] = a.data[i] + fraction * (b.data[i] - a.data[i]);
     for (let k = 0, i = 0; i < particles.length; i += 4, k += 8) {
@@ -177,8 +187,10 @@ export function slices(grid, side) {
     revision: 0,
   }));
   let key;
-  return (v, t) => {
+  return (v, t, forecast) => {
     const params = [
+      v.density,
+      v.resolution,
       v.curve,
       v.ratioA,
       v.ratioB,
@@ -200,11 +212,14 @@ export function slices(grid, side) {
     for (let i = tick; i <= tick + 1; i++) {
       const buffer = buffers[i & 1];
       if (buffer.tick !== i) {
-        grid.sample(buffer.data, v, (i - offset) / rate);
+        const prediction = forecast?.take(side, params, i, buffer.data);
+        if (prediction) buffer.data = prediction;
+        else grid.sample(buffer.data, v, (i - offset) / rate);
         buffer.tick = i;
         buffer.revision++;
       }
     }
+    forecast?.plan(side, params, tick, offset, rate, v, grid.length);
     return { buffers, fraction: tick & 1 ? tick + 1 - time : time - tick };
   };
 }

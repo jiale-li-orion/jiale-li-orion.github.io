@@ -34,6 +34,7 @@ export default function mount(root, state, lang) {
   let quality = 1,
     samples = 0,
     spent = 0,
+    adaptiveAfter = 0,
     last = 0;
   const forecast = createForecast(),
     sample = trace(),
@@ -190,6 +191,15 @@ export default function mount(root, state, lang) {
       const metrics = paint(flat, locked, probe?.mark);
       const end = performance.now();
       probe?.finish(end, metrics.engine, v.fps, delta === 0);
+      const stats = (root.renderStats ??= { history: [] });
+      if (stats.engine !== metrics.engine || delta === 0) {
+        stats.history.length = 0;
+        last = 0;
+        // Initial shader compilation, worker startup and tab resumption
+        // do not predict the cost of sustained rendering.
+        adaptiveAfter = end + 1000;
+        samples = spent = 0;
+      }
       const cost = end - now;
       const interval = now - last;
       if (
@@ -197,6 +207,7 @@ export default function mount(root, state, lang) {
         !slow &&
         !locked &&
         v.quality === "Adaptive" &&
+        now >= adaptiveAfter &&
         interval > 0 &&
         interval < 300
       ) {
@@ -213,11 +224,6 @@ export default function mount(root, state, lang) {
                 : quality;
           samples = spent = 0;
         }
-      }
-      const stats = (root.renderStats ??= { history: [] });
-      if (stats.engine !== metrics.engine || delta === 0) {
-        stats.history.length = 0;
-        last = 0;
       }
       Object.assign(stats, metrics, {
         cpu: cost,

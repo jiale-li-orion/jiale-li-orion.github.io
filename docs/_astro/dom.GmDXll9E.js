@@ -1,0 +1,1 @@
+var e=(e,t)=>document.documentElement.lang===`zh-CN`?t:e;export{e as t};

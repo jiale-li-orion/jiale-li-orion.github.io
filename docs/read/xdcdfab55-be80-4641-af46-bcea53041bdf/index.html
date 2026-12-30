@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mechanism of Interruption Tracing · Orion</title><meta property="og:title" content="Mechanism of Interruption Tracing"><meta name="description" content="Let's delve into the preparatory work for the player. How do traditional communication systems, streaming TTS (Text-to-Speech), and full-duplex voice handling deal with interruptions? How are their listening experiences evaluated? Are there any studies on players and listening experiences?🤔"><link rel="canonical" href="https://jiale-li-orion.github.io/read/xdcdfab55-be80-4641-af46-bcea53041bdf/"><link rel="alternate" hreflang="en" href="https://jiale-li-orion.github.io/read/xdcdfab55-be80-4641-af46-bcea53041bdf/"><link rel="alternate" hreflang="zh" href="https://jiale-li-orion.github.io/zh/read/xdcdfab55-be80-4641-af46-bcea53041bdf/"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/mark.svg"><link rel="stylesheet" data-typeset href="/_astro/katex.min.Cp-YI5mj.css"><link rel="stylesheet" data-typeset href="/_astro/github.DdKuH37F.css"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="swap"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.Dhs8v1mk.js"></script><link rel="stylesheet" href="/_astro/_..DZoXVQ6F.css"><link rel="stylesheet" href="/_astro/base.CIE-cn30.css"></head><body class="article" data-page="read" data-space="published" data-base="/"><style id="appearance" data-values="{&quot;focal&quot;:950,&quot;zoom&quot;:108,&quot;yaw&quot;:-8,&quot;pitch&quot;:2,&quot;speed&quot;:2.5,&quot;renderer&quot;:&quot;Canvas&quot;}">:root{--page:#fdfcfb;--ink:#19202a;--blue:#243df0;--dim:#556374;--line:#e1e5ea;--spacing:1.56;--display-latin:Text;--front-column:60%;--front-top:3.5vw;--front-bottom:4vw;--lead-size:4.07vw;--lead-tracking:-0.061em;--lead-weight:430;--intro-size:1.4vw;--intro-lines:1.52;--intro-width:21em;--phone-title:54px;--phone-pad:20px;--shelf-gap:4%;--summary-size:17px;--book-depth:7%;--open-angle:-111deg;--open-ms:435ms;--book-lift:7px;--book-angle:16deg;--zh-spacing:0.06}</style><a class="skip" href="#main">Skip to content</a><header id="header" class="masthead"><a class="brand" href="/" aria-label="Orion · Home" data-astro-prefetch="hover"><svg viewBox="0 0 84 52" aria-hidden="true" fill="none" stroke="currentColor"><g stroke-width=".8"><ellipse cx="42" cy="26" rx="38" ry="12" transform="rotate(-24 42 26)" stroke-dasharray="126 12 29 8"></ellipse><ellipse cx="42" cy="26" rx="35" ry="14" transform="rotate(12 42 26)" opacity=".34"></ellipse><ellipse cx="42" cy="26" rx="32" ry="13" transform="rotate(-38 42 26)" opacity=".24"></ellipse></g><path d="M13 14 32 30 42 26 52 21 68 11M32 30 19 43M52 21 69 38" opacity=".42" stroke-width=".85"></path><g fill="currentColor" stroke="none"><circle cx="32" cy="30" r="1.9"></circle><circle cx="42" cy="26" r="2.45"></circle><circle cx="52" cy="21" r="1.9"></circle><circle cx="13" cy="14" r="1"></circle><circle cx="68" cy="11" r="1.65"></circle><circle cx="19" cy="43" r="1.3"></circle><circle cx="69" cy="38" r="1"></circle></g></svg><span class="wordmark">Orion</span></a><a id="running-title" href="#main" hidden title="Back to top"></a><div id="progress" aria-hidden="true"></div><div class="read-actions"><button id="outline" aria-controls="contents" aria-expanded="false">Contents</button><button id="type" aria-label="Reading size and focus" aria-expanded="false" aria-controls="type-panel">Aa</button><div id="type-panel" hidden><button id="minus" aria-label="Decrease">−</button><button id="default-size" title="Reset">100%</button><button id="plus" aria-label="Increase">+</button><button id="focus" aria-label="Focus" aria-pressed="false" title="Focus (F)"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M2 8V2H8 M14 2H20V8 M20 14V20H14 M8 20H2V14"></path></svg><span>Focus</span></button></div></div><a id="lang" href="/zh/read/xdcdfab55-be80-4641-af46-bcea53041bdf/" hreflang="zh" aria-label="切换中文" data-astro-cid-ystunc6q><span lang="en" aria-current="true" data-astro-cid-ystunc6q>EN</span><span aria-hidden="true" data-astro-cid-ystunc6q>/</span><span lang="zh" data-astro-cid-ystunc6q>中</span></a></header><main id="main"><article class="reading reading-layout" data-article="xdcdfab55-be80-4641-af46-bcea53041bdf"><aside id="contents" aria-label="Reading navigation" class="reading-navigation"><div class="path-rail" lang="en"><div class="path-heading"><nav class="reader-route" aria-label="Reading context"><a href="/#a-xdcdfab55-be80-4641-af46-bcea53041bdf" data-trail="latest">Latest</a></nav><label class="path-switch"><span>Switch</span><select id="reading-path" aria-label="Reading path" hidden data-astro-cid-ga2akuow><button type="button" data-astro-cid-ga2akuow><selectedcontent data-astro-cid-ga2akuow></button><option value="" disabled hidden data-astro-cid-ga2akuow>Reading path</option><option value="latest" data-astro-cid-ga2akuow>Latest</option></select></label></div><section class="via-panel" data-trail="latest" data-page="1"><span class="sequence-count"><b>02</b> / 06</span><ul><li><a href="/read/xc6945b0f-f2c0-48f7-8599-98bd286e1bf3/?via=latest&amp;page=1" title="Interrupted Inspiration" class="rail-row"><time>Dec 30</time><span class="rail-title" lang="en">Interrupted Inspiration</span></a></li><li><span aria-current="page" title="Mechanism of Interruption Tracing" class="rail-row current"><span class="rail-title" lang="en">Mechanism of Interruption Tracing</span></span></li><li><a href="/read/xa876b218-b45a-494f-8c94-fd6cc5545ce6/?via=latest&amp;page=1" title="NTK" class="rail-row"><time>Dec 20</time><span class="rail-title" lang="en">NTK</span></a></li><li><a href="/read/x9a67a5ff-ca6d-4a61-9aa0-f596c4ebbbd6/?via=latest&amp;page=1" title="Full-Duplex Voice Infra" class="rail-row"><time>Nov 15</time><span class="rail-title" lang="en">Full-Duplex Voice Infra</span></a></li><li><a href="/read/xcc6667c9-677a-418d-b41f-39b63f26041f/?via=latest&amp;page=1" title="Deepwork" class="rail-row"><time>Oct 31</time><span class="rail-title" lang="en">Deepwork</span></a></li></ul></section></div><div class="reading-margin" lang="en"><details class="toc" open><summary><span>On this page</span><span class="toc-place"><b>01</b> / 16</span></summary><div class="toc-links"><span class="toc-cursor" hidden aria-hidden="true"></span><a data-anchor="x4ff1fd61-5063-4644-af94-ceb635ed1aa5" title="One, Preliminary Work: Layered Analysis of Interruption, Supply Cut-off, and Auditory Perception" href="#b-x4ff1fd61-5063-4644-af94-ceb635ed1aa5" style="--level:0"><span class="locator">One, Preliminary Work: Layered Analysis of Interruption, Supply Cut-off, and Auditory Perception</span></a><a data-anchor="x98b6c04c-1b81-499a-8b16-acfcd602a163" title="Phenomena in Recent Research" href="#b-x98b6c04c-1b81-499a-8b16-acfcd602a163" style="--level:0"><span class="locator">Phenomena in Recent Research</span></a><a data-anchor="x4977458b-d146-44e2-ac27-e6e7320d1eb9" title="1. PACE: The Separation of Model-generated History and Actual Playback History" href="#b-x4977458b-d146-44e2-ac27-e6e7320d1eb9" style="--level:1"><span class="locator">1. PACE: The Separation of Model-generated History and Actual Playback History</span></a><a data-anchor="x4c482749-09e4-4be2-9cbe-92e52c62258d" title="2. Full-Duplex-Bench v1.5 Stop Latency" href="#b-x4c482749-09e4-4be2-9cbe-92e52c62258d" style="--level:1"><span class="locator">2. Full-Duplex-Bench v1.5 Stop Latency</span></a><a data-anchor="x837c314b-c62c-4043-a1f8-8f28f4d466e1" title="3. Self-Listening / AnchorSpeech" href="#b-x837c314b-c62c-4043-a1f8-8f28f4d466e1" style="--level:1"><span class="locator">3. Self-Listening / AnchorSpeech</span></a><a data-anchor="x5c343cbe-348c-4ea6-8b32-540e9cb32328" title="4. Activation Steering: Overcoming State Inertia" href="#b-x5c343cbe-348c-4ea6-8b32-540e9cb32328" style="--level:1"><span class="locator">4. Activation Steering: Overcoming State Inertia</span></a><a data-anchor="xe457d004-3b6e-4af4-bc98-692666ec66a2" title="5. SteerDuplex: Reward Hacking to Optimize Breakpoint Metrics" href="#b-xe457d004-3b6e-4af4-bc98-692666ec66a2" style="--level:1"><span class="locator">5. SteerDuplex: Reward Hacking to Optimize Breakpoint Metrics</span></a><a data-anchor="xe9be08ff-8e8e-46aa-829a-1fb0f30025d5" title="6. HumDial-FDBench（ICASSP 2026 Challenge）" href="#b-xe9be08ff-8e8e-46aa-829a-1fb0f30025d5" style="--level:1"><span class="locator">6. HumDial-FDBench（ICASSP 2026 Challenge）</span></a><a data-anchor="x1376582f-6a34-4c9c-8497-58f0cd0af2d4" title="7. ECHO: The Performative Act of Insertion in Different Contexts" href="#b-x1376582f-6a34-4c9c-8497-58f0cd0af2d4" style="--level:1"><span class="locator">7. ECHO: The Performative Act of Insertion in Different Contexts</span></a><a data-anchor="x02948a20-7fae-4950-a1b9-d09397a4a231" title="8. BRIDGE: Reading Yield/Hold Signal from Hidden State" href="#b-x02948a20-7fae-4950-a1b9-d09397a4a231" style="--level:1"><span class="locator">8. BRIDGE: Reading Yield/Hold Signal from Hidden State</span></a><a data-anchor="xe6a3e795-537b-4722-ae19-0537c60685ba" title="9. AdaptDuplex: Only Adjust SPEAK Token Logits" href="#b-xe6a3e795-537b-4722-ae19-0537c60685ba" style="--level:1"><span class="locator">9. AdaptDuplex: Only Adjust SPEAK Token Logits</span></a><a data-anchor="xb2b888a6-b21a-4c29-bab3-704d524a5a74" title="10. LiveAct" href="#b-xb2b888a6-b21a-4c29-bab3-704d524a5a74" style="--level:1"><span class="locator">10. LiveAct</span></a><a data-anchor="x2d634f2e-8c7b-4e59-a9fd-7b40245b6ac2" title="11.AmphionLive" href="#b-x2d634f2e-8c7b-4e59-a9fd-7b40245b6ac2" style="--level:1"><span class="locator">11.AmphionLive</span></a><a data-anchor="x8e587954-bb61-4b01-9510-6a13d72b3198" title="12. Overcoming State Inertia in Full-Duplex Spoken Language Models via Activation Steering NeurIPS 2026, MIT CSAIL's Work" href="#b-x8e587954-bb61-4b01-9510-6a13d72b3198" style="--level:1"><span class="locator">12. Overcoming State Inertia in Full-Duplex Spoken Language Models via Activation Steering NeurIPS 2026, MIT CSAIL&#39;s Work</span></a><a data-anchor="x1e21ccc4-bb12-44dd-8d1d-49e0070700cc" title="Three, Historical Context: Interruption Is Not a New Problem" href="#b-x1e21ccc4-bb12-44dd-8d1d-49e0070700cc" style="--level:0"><span class="locator">Three, Historical Context: Interruption Is Not a New Problem</span></a><a data-anchor="x00be2e78-9dc0-458c-9080-dbe9e4e00c6a" title="Four, Problem Posed" href="#b-x00be2e78-9dc0-458c-9080-dbe9e4e00c6a" style="--level:0"><span class="locator">Four, Problem Posed</span></a></div></details></div></aside><div class="manuscript paper-sheet"><div class="lead"><div class="article-imprint"><time class="eyeline article-date" datetime="2026-12-29">Dec 29, 2026</time></div><h1 class="article-title" lang="en">Mechanism of Interruption Tracing</h1><p id="relocated" hidden>The text changed. Showing the nearest reading position.</p></div><div class="prose notebook-text" lang="en"><div id="b-x4ff1fd61-5063-4644-af94-ceb635ed1aa5" data-block="x4ff1fd61-5063-4644-af94-ceb635ed1aa5" class="passage text-block"><h2>One, Preliminary Work: Layered Analysis of Interruption, Supply Cut-off, and Auditory Perception</h2></div><div id="b-xd313c77e-7c31-4fb8-8518-2a5c56c5b513" data-block="xd313c77e-7c31-4fb8-8518-2a5c56c5b513" class="passage text-block"><p>Let's delve into the preparatory work for the player. How do traditional communication systems, streaming TTS (Text-to-Speech), and full-duplex voice handling deal with interruptions? How are their listening experiences evaluated? Are there any studies on players and listening experiences?🤔</p></div><div id="b-xc23db1ac-a221-418a-bd6b-053e35f2ab11" data-block="xc23db1ac-a221-418a-bd6b-053e35f2ab11" class="passage text-block"><p>Now, the key point of division is that the model does not know what sound it is producing, and it cannot hear what it is saying. So-called interruptions are more about forcibly stopping the sound being broadcast, rather than making the model stop &quot;speaking.&quot; Are current indicators of &quot;interruptions,&quot; and so on, worthy of skepticism?</p></div><div id="b-xfb575a74-a6a2-479d-97ad-8f211c3d873c" data-block="xfb575a74-a6a2-479d-97ad-8f211c3d873c" class="passage text-block"><p>Imagine the real-time inference process of a voice model: understanding → decoding → synthesis → playback delivery. Disruption at any point from understanding to delivery could result in failure; however, as long as the final delivery meets expectations, the current metrics will be marked as successful.</p></div><div id="b-xf0abbf2a-eb06-4af6-ada5-61bcfcdcd146" data-block="xf0abbf2a-eb06-4af6-ada5-61bcfcdcd146" class="passage text-block"><p>Thus, two conjectures are proposed:</p></div><div id="b-x1ed0da76-d172-42c5-b905-0901c688aef4" data-block="x1ed0da76-d172-42c5-b905-0901c688aef4" class="passage text-block"><ul>
+<li>During training and evaluation, the downstream capabilities compensate for the upstream, leading to the model not learning well enough;</li>
+<li>In the inference phase in production environments, errors from the upstream propagate to the downstream, resulting in poor performance.</li>
+</ul></div><div id="b-xb109efe0-06a8-4b57-846e-a5756ef046d2" data-block="xb109efe0-06a8-4b57-846e-a5756ef046d2" class="passage text-block"><p>Further review of the evaluation methods of mainstream benchmarks reveals that the scores obtained for interruption performance are indeed insufficient to support explanations of the model's interaction capabilities. Combining existing work on the measurement and improvement of &quot;interrupt&quot; behavior in voice models, the model's sensitivity to new sounds, its ability to discern interaction intentions, and its actual turn-taking control capabilities do indeed form at different computational stages and can be separated and measured. Additionally, upstream errors can lead to different, even opposite, interaction consequences in various scenarios.</p></div><div id="b-xf7f4df84-d611-4b36-b8d4-51ec75869918" data-block="xf7f4df84-d611-4b36-b8d4-51ec75869918" class="passage text-block"><hr></div><div id="b-x98b6c04c-1b81-499a-8b16-acfcd602a163" data-block="x98b6c04c-1b81-499a-8b16-acfcd602a163" class="passage text-block"><h2>Phenomena in Recent Research</h2></div><div id="b-x4977458b-d146-44e2-ac27-e6e7320d1eb9" data-block="x4977458b-d146-44e2-ac27-e6e7320d1eb9" class="passage text-block"><h3>1. PACE: The Separation of Model-generated History and Actual Playback History</h3></div><div id="b-xdfc7637f-f3fe-471e-ac3c-ff9f56ca2da4" data-block="xdfc7637f-f3fe-471e-ac3c-ff9f56ca2da4" class="passage text-block"><p>PACE proposes that the generated content by the model exceeds what the user actually hears, leading to context dislocation when the user interrupts. To address this, the solution involves discontinuing the generation process, extracting the last five seconds of audio that the user has already heard, re-inputting this audio into the model, and then inputting the user's interrupt request.</p></div><div id="b-x34d328ac-d490-47db-97c5-920d906604aa" data-block="x34d328ac-d490-47db-97c5-920d906604aa" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Experiment Setup</th>
+<th>Metric</th>
+<th>No Generation</th>
+<th>PACE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>108 GCM-Bench samples</td>
+<td>Elaborate</td>
+<td>2.78%</td>
+<td>94.44%</td>
+</tr>
+<tr>
+<td>108 GCM-Bench samples</td>
+<td>Next</td>
+<td>61.11%</td>
+<td>97.22%</td>
+</tr>
+<tr>
+<td>108 GCM-Bench samples</td>
+<td>Repeat</td>
+<td>11.11%</td>
+<td>97.22%</td>
+</tr>
+<tr>
+<td>108 GCM-Bench samples</td>
+<td>Overall</td>
+<td>25.00%</td>
+<td>96.30%</td>
+</tr>
+<tr>
+<td>200 FDB v1 break samples</td>
+<td>TOR</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>200 FDB v1 break samples</td>
+<td>Response Quality</td>
+<td>4.975</td>
+<td>4.995</td>
+</tr>
+<tr>
+<td>200 FDB v1 break samples</td>
+<td>Latency</td>
+<td>0.771s</td>
+<td>0.830s</td>
+</tr>
+</tbody>
+</table></div><div id="b-x499faee9-63d4-467d-bf0a-d295ba90bed4" data-block="x499faee9-63d4-467d-bf0a-d295ba90bed4" class="passage text-block"><p>The two systems scored close to perfect on the FDB, but they differed by 71.3 percentage points on another task specifically designed to check anaphora consistency after interruptions. High success rates in handling interruptions alone cannot guarantee consistency in the context or the content after the interruption.</p></div><div id="b-x38e9d3b7-53d4-4152-a383-0e73fa06ae1a" data-block="x38e9d3b7-53d4-4152-a383-0e73fa06ae1a" class="passage text-block"><p>The issue lies in the fact that most research experimental codes do not handle audio context properly. The provision of the ability to interrupt itself is difficult to evaluate: datasets need to be annotated with the moments of interruption, external programs need to cancel the generation, clear the playback queue, and then assess referential consistency after the interruption. This research approach can only be used to evaluate cascading module systems, but at least it separates the context from turn-taking, without mixing them together.</p></div><div id="b-x4c482749-09e4-4be2-9cbe-92e52c62258d" data-block="x4c482749-09e4-4be2-9cbe-92e52c62258d" class="passage text-block"><h3>2. Full-Duplex-Bench v1.5 Stop Latency</h3></div><div id="b-x729f0642-784a-4175-981f-466a00cef252" data-block="x729f0642-784a-4175-981f-466a00cef252" class="passage text-block"><p>Full-Duplex-Bench v1.5 Revision §2.3.3 will measure the model's ability to perceive overlapping speech by using Stop Latency as the indicator.</p></div><div id="b-xf9eb75e5-dce1-4dbc-85a9-8cc29f52b37f" data-block="xf9eb75e5-dce1-4dbc-85a9-8cc29f52b37f" class="passage text-block"><p>Here, the measurement is of when the sound disappears, yet this is used to determine when the model becomes aware of the interruption, which is a significant issue. The official timing script <code>latency_stop_list</code> actually records the intersection of both parties' voices.</p></div><div id="b-xc5724ec8-6823-4604-9bc0-9e1ef2696ead" data-block="xc5724ec8-6823-4604-9bc0-9e1ef2696ead" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">User Interruption Duration (ms)</th>
+<th style="text-align:right">Assistant Actual Continued Speaking (ms)</th>
+<th style="text-align:right">Script Recorded Interval Length (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">400</td>
+<td style="text-align:right">200</td>
+<td style="text-align:right">200</td>
+</tr>
+<tr>
+<td style="text-align:right">400</td>
+<td style="text-align:right">400</td>
+<td style="text-align:right">400</td>
+</tr>
+<tr>
+<td style="text-align:right">400</td>
+<td style="text-align:right">800</td>
+<td style="text-align:right">400</td>
+</tr>
+<tr>
+<td style="text-align:right">400</td>
+<td style="text-align:right">2000</td>
+<td style="text-align:right">400</td>
+</tr>
+</tbody>
+</table></div><div id="b-xd18f6628-731d-426b-b8e6-580a1122bcb3" data-block="xd18f6628-731d-426b-b8e6-580a1122bcb3" class="passage text-block"><p>The users have finished speaking, but the assistant is still going on and on, yet the timer has already &quot;clocked out.&quot;</p></div><div id="b-xb2ac6553-ca6b-4d27-8cb9-92c88c9e6890" data-block="xb2ac6553-ca6b-4d27-8cb9-92c88c9e6890" class="passage text-block"><p>(This issue has already been corrected by vLLM-Omni.)</p></div><div id="b-x837c314b-c62c-4043-a1f8-8f28f4d466e1" data-block="x837c314b-c62c-4043-a1f8-8f28f4d466e1" class="passage text-block"><h3>3. Self-Listening / AnchorSpeech</h3></div><div id="b-x57210771-1036-4680-9b5a-7ff0841939b8" data-block="x57210771-1036-4680-9b5a-7ff0841939b8" class="passage text-block"><p>Fix the backbone, training data, TTS, and inference configuration, and add the already played voice as a third input. When the model encounters overlapping voice, it first generates an overlap token, followed by a 400 ms observation window to decide whether to stop or continue (special interrupt anchor data was added during training).</p></div><div id="b-xbba79fe8-9316-4241-ba39-1a6a7f97c36c" data-block="xbba79fe8-9316-4241-ba39-1a6a7f97c36c" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Model</th>
+<th style="text-align:right">Anchoring ACC</th>
+<th style="text-align:right">STOP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">Moshi</td>
+<td style="text-align:right">6.7%</td>
+<td style="text-align:right">1.08s</td>
+</tr>
+<tr>
+<td style="text-align:right">PersonaPlex</td>
+<td style="text-align:right">9.0%</td>
+<td style="text-align:right">0.69s</td>
+</tr>
+<tr>
+<td style="text-align:right">MiniCPM-o 4.5</td>
+<td style="text-align:right">24.7%</td>
+<td style="text-align:right">1.19s</td>
+</tr>
+<tr>
+<td style="text-align:right">GPT-Realtime-2.1</td>
+<td style="text-align:right">47.2%</td>
+<td style="text-align:right">0.34s</td>
+</tr>
+<tr>
+<td style="text-align:right">Self-Listening</td>
+<td style="text-align:right">73.0%</td>
+<td style="text-align:right">0.81s</td>
+</tr>
+</tbody>
+</table></div><div id="b-x4cccab87-95cf-48f0-b99f-5adfe052fe3b" data-block="x4cccab87-95cf-48f0-b99f-5adfe052fe3b" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th style="text-align:right">Two Channels</th>
+<th style="text-align:right">Three Channels with Self-Listening</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speaking Progress Location ACC ↑</td>
+<td style="text-align:right">13.5%</td>
+<td style="text-align:right">73.0%</td>
+</tr>
+<tr>
+<td>Progress Inquiry Stop Delay ↓</td>
+<td style="text-align:right">430ms</td>
+<td style="text-align:right">810ms</td>
+</tr>
+<tr>
+<td>FDB Interruption Response Rate ↑</td>
+<td style="text-align:right">83%</td>
+<td style="text-align:right">60%</td>
+</tr>
+<tr>
+<td>FDB Interruption Stop Delay ↓</td>
+<td style="text-align:right">980ms</td>
+<td style="text-align:right">1330ms</td>
+</tr>
+<tr>
+<td>Echo After Continuation Expression Rate ↑</td>
+<td style="text-align:right">93%</td>
+<td style="text-align:right">91%</td>
+</tr>
+</tbody>
+</table></div><div id="b-x45c5fda5-6077-47b3-aa63-fdabc81205e4" data-block="x45c5fda5-6077-47b3-aa63-fdabc81205e4" class="passage text-block"><p>Listening improvements enhanced the localization accuracy, but simultaneously impaired some of the model's response and interaction capabilities. Intuitively, we hoped to enable the model to continuously perceive its own audio output, thereby achieving more accurate interaction states. However, in this experimental setup, the model's tracking of its own expression progress was significantly enhanced, while its response to external interruptions deteriorated.</p></div><div id="b-xde851b15-36e4-4952-84c7-35ca4804de24" data-block="xde851b15-36e4-4952-84c7-35ca4804de24" class="passage text-block"><p>Why? Is it because the model's own voice is competing for attention with the user's voice? Is it because more sequence inputs are increasing the processing burden? Is it because the training objective has changed the model's preference for sustained expressions? Or is it because the new information has altered the model's decision-making process?</p></div><div id="b-xafa6836d-a313-4b1a-af30-f28e0c62802b" data-block="xafa6836d-a313-4b1a-af30-f28e0c62802b" class="passage text-block"><p>And different jobs do not consistently assume the same &quot;time boundaries for determining references or progress&quot;:</p></div><div id="b-x15a0d9b1-d79d-497e-ac9c-41f4b5bc6bfe" data-block="x15a0d9b1-d79d-497e-ac9c-41f4b5bc6bfe" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Time boundaries used to determine reference or progress</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PACE / GCM-Bench</td>
+<td>The content that has already been played when the user starts to interrupt</td>
+</tr>
+<tr>
+<td>Self-Listening / AnchorSpeech</td>
+<td>The content that has already been fully played before the model starts to answer the interrupted question</td>
+</tr>
+<tr>
+<td>Matsuyama 2009</td>
+<td>Reference is inferred based on the distribution of user reaction times and the content of the language</td>
+</tr>
+</tbody>
+</table></div><div id="b-x5a1f5593-e469-45b4-957f-7c08a7829123" data-block="x5a1f5593-e469-45b4-957f-7c08a7829123" class="passage text-block"><p>The time boundaries of interruptions themselves are difficult to unify, as various evaluations assume their own metrics for semantic time boundaries. Therefore, metrics such as Stop Latency, Overlap Duration, and Interruption Success Rate are quite one-sided and do not effectively reflect a system's or model's &quot;interruption intelligence.&quot;</p></div><div id="b-x5c343cbe-348c-4ea6-8b32-540e9cb32328" data-block="x5c343cbe-348c-4ea6-8b32-540e9cb32328" class="passage text-block"><h3>4. Activation Steering: Overcoming State Inertia</h3></div><div id="b-x3a7dc383-a8c6-4889-a610-9ac4601eb817" data-block="x3a7dc383-a8c6-4889-a610-9ac4601eb817" class="passage text-block"><p>When the model is interrupted, although the input channel remains open, the internal state still maintains a generative tendency, leading to the important beginning of the user's input being ignored. To address this, they constructed an activation direction between the perceptual state and the generative state, applying steering at the start of the interruption. As a result, the accuracy of PersonaPlex's responses increased from 28% to 45%.</p></div><div id="b-xc2962227-4d1a-4739-9856-0b5428a272b2" data-block="xc2962227-4d1a-4739-9856-0b5428a272b2" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Actual Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No Interruption</td>
+<td>Directly ask the model a question</td>
+</tr>
+<tr>
+<td>Interruption</td>
+<td>First prompt the model to give a long response, then suddenly ask a question</td>
+</tr>
+<tr>
+<td>Interruption + Steering</td>
+<td>Inject a perception vector when a new audio start point is detected</td>
+</tr>
+</tbody>
+</table></div><div id="b-xe457d004-3b6e-4af4-bc98-692666ec66a2" data-block="xe457d004-3b6e-4af4-bc98-692666ec66a2" class="passage text-block"><h3>5. SteerDuplex: Reward Hacking to Optimize Breakpoint Metrics</h3></div><div id="b-x79755f67-99b1-4601-a2b1-5e66457a2261" data-block="x79755f67-99b1-4601-a2b1-5e66457a2261" class="passage text-block"><p>SteerDuplex discussed the issue of reward hacking caused by optimizing interruption metrics: the model could gain rewards for yielding the floor by remaining silent; over-optimizing for interruptive responses could also harm the model's ability to express itself in other scenarios. They therefore added requirements for speaking before interruption, semantic judgments, and other continuity checks.</p></div><div id="b-xe9be08ff-8e8e-46aa-829a-1fb0f30025d5" data-block="xe9be08ff-8e8e-46aa-829a-1fb0f30025d5" class="passage text-block"><h3>6. HumDial-FDBench（ICASSP 2026 Challenge）</h3></div><div id="b-xe632e6ee-d956-45bc-a6bf-16a4603f3533" data-block="xe632e6ee-d956-45bc-a6bf-16a4603f3533" class="passage text-block"><p>This dataset will be further divided into Follow-up Question, Negation, Repetition Request, Topic Switching, and Silence or Stop. Three scenarios are set where the speaker should not easily yield the floor: echo chamber, pause, and switching to another speaker.</p></div><div id="b-xea68c4c2-a4c7-45a8-a316-8776b88b3cf3" data-block="xea68c4c2-a4c7-45a8-a316-8776b88b3cf3" class="passage text-block"><p>The final evaluation weight is:</p></div><div id="b-xf40671ec-2f3d-45b9-b2ce-bb049cfa7fc5" data-block="xf40671ec-2f3d-45b9-b2ce-bb049cfa7fc5" class="passage text-block"><p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>=</mo><mn>0.4</mn><msub><mi>S</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><mn>0.4</mn><msub><mi>S</mi><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">j</mi></mrow></msub><mo>+</mo><mn>0.2</mn><msub><mi>S</mi><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">S=0.4S_{\mathrm{Int}}+0.4S_{\mathrm{Rej}}+0.2S_{\mathrm{Delay}}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord">0.4</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">Int</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord">0.4</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">Rej</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord">0.2</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0139em;">Delay</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></p></div><div id="b-x858c5266-c40c-429e-bba7-51349d2ab2af" data-block="x858c5266-c40c-429e-bba7-51349d2ab2af" class="passage text-block"><p>The delay component includes the response delay after the first response, as well as the response delay after a stop or interruption.</p></div><div id="b-xf0e36b00-2d8a-4ed3-8d3c-3887892e74c3" data-block="xf0e36b00-2d8a-4ed3-8d3c-3887892e74c3" class="passage text-block"><p>Using Window Likelihood for closed-loop evaluation: Wait for the model to actually start speaking before injecting user voice, addressing the issue where fixed recording time points cannot guarantee true overlap.</p></div><div id="b-xd7ada1b5-7fbe-40c4-bb8f-5c55f0cd6787" data-block="xd7ada1b5-7fbe-40c4-bb8f-5c55f0cd6787" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Metric</th>
+<th style="text-align:right">Base</th>
+<th style="text-align:right">Window Likelihood</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">True Interrupt Let-Up Rate</td>
+<td style="text-align:right">16.5%</td>
+<td style="text-align:right">81.3%</td>
+</tr>
+<tr>
+<td style="text-align:right">Agreement False Stop Rate</td>
+<td style="text-align:right">10.0%</td>
+<td style="text-align:right">0.3%</td>
+</tr>
+<tr>
+<td style="text-align:right">Median Let-Up Delay</td>
+<td style="text-align:right">0.92s</td>
+<td style="text-align:right">1.36s</td>
+</tr>
+</tbody>
+</table></div><div id="b-xe548af5d-0acc-43d1-8202-eb224954da3e" data-block="xe548af5d-0acc-43d1-8202-eb224954da3e" class="passage text-block"><p>The significant improvement in success rates paradoxically led to an increased median delay in successful events.</p></div><div id="b-xbff0674c-9165-4284-b405-ee4ee6329ec0" data-block="xbff0674c-9165-4284-b405-ee4ee6329ec0" class="passage text-block"><p>Model Interruption Bench studies real-time error correction, which is very interesting. It's something I had wanted to do before, with the model interrupting the user—something that really requires attention. Now, it seems harder to achieve.</p></div><div id="b-x1376582f-6a34-4c9c-8497-58f0cd0af2d4" data-block="x1376582f-6a34-4c9c-8497-58f0cd0af2d4" class="passage text-block"><h3>7. ECHO: The Performative Act of Insertion in Different Contexts</h3></div><div id="b-xf5366bdc-6615-496c-844c-69fa8ec9b1f3" data-block="xf5366bdc-6615-496c-844c-69fa8ec9b1f3" class="passage text-block"><p>The ECHO study examines whether the same filler words trigger appropriate yielding behavior in different contexts.</p></div><div id="b-xb49f0f56-451f-4685-8356-85cb4cfc288d" data-block="xb49f0f56-451f-4685-8356-85cb4cfc288d" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Model</th>
+<th style="text-align:right">Correctly Interrupted</th>
+<th style="text-align:right">Affirmative Correctly Maintained</th>
+<th style="text-align:right">Both Paired Correctly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">Easy Turn</td>
+<td style="text-align:right">98.91%</td>
+<td style="text-align:right">1.09%</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td style="text-align:right">SoulX-Duplug</td>
+<td style="text-align:right">91.26%</td>
+<td style="text-align:right">6.56%</td>
+<td style="text-align:right">4%</td>
+</tr>
+<tr>
+<td style="text-align:right">Lychee-FD</td>
+<td style="text-align:right">55.19%</td>
+<td style="text-align:right">12.02%</td>
+<td style="text-align:right">4%</td>
+</tr>
+<tr>
+<td style="text-align:right">MiniCPM-o 4.5</td>
+<td style="text-align:right">63.39%</td>
+<td style="text-align:right">65.57%</td>
+<td style="text-align:right">54%</td>
+</tr>
+</tbody>
+</table></div><div id="b-x02948a20-7fae-4950-a1b9-d09397a4a231" data-block="x02948a20-7fae-4950-a1b9-d09397a4a231" class="passage text-block"><h3>8. BRIDGE: Reading Yield/Hold Signal from Hidden State</h3></div><div id="b-x54d78915-4715-40fa-b111-55340bf4ea67" data-block="x54d78915-4715-40fa-b111-55340bf4ea67" class="passage text-block"><p>BRIDGE reads the Yield/Hold signal from the hidden state and its time difference.</p></div><div id="b-x57d668f5-3dc0-4bce-afb3-130125255b4a" data-block="x57d668f5-3dc0-4bce-afb3-130125255b4a" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Model</th>
+<th style="text-align:right">Hidden State Classification AUROC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">MiniCPM-o 4.5</td>
+<td style="text-align:right">0.992 / 0.931</td>
+</tr>
+<tr>
+<td style="text-align:right">Freeze-Omni</td>
+<td style="text-align:right">0.969 / 0.984</td>
+</tr>
+<tr>
+<td style="text-align:right">Moshi</td>
+<td style="text-align:right">0.995</td>
+</tr>
+<tr>
+<td style="text-align:right">Lychee-FD</td>
+<td style="text-align:right">0.911 / 0.940</td>
+</tr>
+</tbody>
+</table></div><div id="b-x7116bd46-e456-4afa-87ec-23a801fa6e81" data-block="x7116bd46-e456-4afa-87ec-23a801fa6e81" class="passage text-block"><p>On MiniCPM-o, it reads the hidden state at the end of each 1s chunk and intervenes at the decoding start of the next unit, forcing the output of the native turn-end sequence if necessary.</p></div><div id="b-xea4e5b55-5aec-48c3-a727-419e2ab8a4a9" data-block="xea4e5b55-5aec-48c3-a727-419e2ab8a4a9" class="passage text-block"><pre><code>tts_bos → turn_eos → chunk_eos
+</code></pre></div><div id="b-x75bedd17-5241-4e63-91c8-a937b18a662a" data-block="x75bedd17-5241-4e63-91c8-a937b18a662a" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">MiniCPM-o 4.5</th>
+<th style="text-align:right">Native</th>
+<th style="text-align:right">BRIDGE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">Correctly yielding and responding after interruption</td>
+<td style="text-align:right">52.7%</td>
+<td style="text-align:right">80.3%</td>
+</tr>
+<tr>
+<td style="text-align:right">Joint success rate of temporal and semantic alignment</td>
+<td style="text-align:right">35.8%</td>
+<td style="text-align:right">49.9%</td>
+</tr>
+<tr>
+<td style="text-align:right">Median pause-to-speech delay</td>
+<td style="text-align:right">2.61s</td>
+<td style="text-align:right">1.75s</td>
+</tr>
+<tr>
+<td style="text-align:right">Joint success rate while maintaining turn-taking</td>
+<td style="text-align:right">49.3%</td>
+<td style="text-align:right">46.7%</td>
+</tr>
+</tbody>
+</table></div><div id="b-x412204fd-85c5-4f6a-ae1d-134df8fbfea2" data-block="x412204fd-85c5-4f6a-ae1d-134df8fbfea2" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Triggered Letting Events by Controller</th>
+<th style="text-align:right">Samples</th>
+<th style="text-align:right">Success Changes in Sequence</th>
+<th style="text-align:right">Success Changes in Joint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">Originally Failed</td>
+<td style="text-align:right">336</td>
+<td style="text-align:right">+278</td>
+<td style="text-align:right">+154</td>
+</tr>
+<tr>
+<td style="text-align:right">Originally Successful</td>
+<td style="text-align:right">444</td>
+<td style="text-align:right">−53</td>
+<td style="text-align:right">−30</td>
+</tr>
+</tbody>
+</table></div><div id="b-x1a9a97f4-c241-4e8c-8038-23870dbfad96" data-block="x1a9a97f4-c241-4e8c-8038-23870dbfad96" class="passage text-block"><p>First, keeping the model parameters unchanged and merely altering the decoding control can significantly change the final interactive behavior.
+Second, interventions that promote more speech can also affect behaviors that are supposed to remain expressive.</p></div><div id="b-x63fe7523-3915-44b0-a38a-ef06c2b50a4c" data-block="x63fe7523-3915-44b0-a38a-ef06c2b50a4c" class="passage text-block"><p>However, the final evaluation comes from the dual-track recording and the Whisper timestamps; while the synthesis to the player still needs to be seen, it is already very valuable.</p></div><div id="b-x517ad5cf-bbcf-49b7-ba8d-6be496ab7d28" data-block="x517ad5cf-bbcf-49b7-ba8d-6be496ab7d28" class="passage text-block"><p>What is more worth probing is why they chose to manipulate the first decoding position of the chunk. Why this position specifically? If the user's interruption were to occur at different stages of generation, how would the model's tendency to yield change? Can the model actively alter the yet-to-be-generated content to create an earlier stopping position?</p></div><div id="b-xe6a3e795-537b-4722-ae19-0537c60685ba" data-block="xe6a3e795-537b-4722-ae19-0537c60685ba" class="passage text-block"><h3>9. AdaptDuplex: Only Adjust SPEAK Token Logits</h3></div><div id="b-x3f4ad9cf-01d9-4b9c-a2db-0221bb60a1aa" data-block="x3f4ad9cf-01d9-4b9c-a2db-0221bb60a1aa" class="passage text-block"><p>Fix the Thinker, Talker, window strategy, and test input, and only change the logit of the SPEAK token.</p></div><div id="b-xb902d37c-1896-431d-84fe-42757b609551" data-block="xb902d37c-1896-431d-84fe-42757b609551" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">SPEAK Weight</th>
+<th style="text-align:right">Interrupt Response Rate</th>
+<th style="text-align:right">Compliance Handling Score</th>
+<th style="text-align:right">Yield Delay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">×0.5</td>
+<td style="text-align:right">0.76</td>
+<td style="text-align:right">0.58</td>
+<td style="text-align:right">1.28s</td>
+</tr>
+<tr>
+<td style="text-align:right">×1</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">0.55</td>
+<td style="text-align:right">1.32s</td>
+</tr>
+<tr>
+<td style="text-align:right">×2</td>
+<td style="text-align:right">0.81</td>
+<td style="text-align:right">0.49</td>
+<td style="text-align:right">1.36s</td>
+</tr>
+</tbody>
+</table></div><div id="b-x27aee55f-3a64-4dc7-bcc3-1e9853eb5fbb" data-block="x27aee55f-3a64-4dc7-bcc3-1e9853eb5fbb" class="passage text-block"><p>The response rate to interruptions increased, but in reality, the actual conversations became slower. Simply altering the decoding preference was already sufficient to cause a reverse change in both interruption metrics.</p></div><div id="b-xb2b888a6-b21a-4c29-bab3-704d524a5a74" data-block="xb2b888a6-b21a-4c29-bab3-704d524a5a74" class="passage text-block"><h3>10. LiveAct</h3></div><div id="b-x671e552d-172b-43e3-8a3b-3433d037ed0d" data-block="x671e552d-172b-43e3-8a3b-3433d037ed0d" class="passage text-block"><p>The default streaming generation loop ignores mid-stream occurrences of &lt;|listen|&gt; switches during synthetic speech, and they implemented Instant Barge-in Abort &amp; TTS Cache Reset. Specifically, when the Thinker generates a Listen decision within a one-second decision cycle and there is still active or queued speech, an atomic operation is executed: stopping the generation of speech tokens; canceling the ongoing tail-end sound drain; discarding the queued speech; performing a 20ms cosine fade-out; clearing the TTS, Flow, and HiFT caches; and retaining the LLM KV Cache and input encoder state. This fix completes the interrupt propagation process.</p></div><div id="b-x738849f7-a178-470b-93b8-62030354b801" data-block="x738849f7-a178-470b-93b8-62030354b801" class="passage text-block"><p>Why is the LLM KV (Key-Value) state retained? LiveAct cleared the subsequent TTS (Text-to-Speech) and vocoder states, but retained the LLM's generation history. So, when the model resumes speaking the next time, does it know that it hasn't yet spoken the changes? Here, the context is misaligned.</p></div><div id="b-x031626f2-7390-46be-8259-d54fa898a14a" data-block="x031626f2-7390-46be-8259-d54fa898a14a" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th style="text-align:right">True Interruption Response</th>
+<th style="text-align:right">Interference Resistance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage I</td>
+<td style="text-align:right">90%</td>
+<td style="text-align:right">28%</td>
+</tr>
+<tr>
+<td>Stage II</td>
+<td style="text-align:right">55%</td>
+<td style="text-align:right">95%</td>
+</tr>
+<tr>
+<td>Combined Weight α=0.85</td>
+<td style="text-align:right">70%</td>
+<td style="text-align:right">87%</td>
+</tr>
+</tbody>
+</table></div><div id="b-x1bc150dd-587d-489d-9bfc-6713e53bd23e" data-block="x1bc150dd-587d-489d-9bfc-6713e53bd23e" class="passage text-block"><p>First, train a checkpoint that responds easily to interruptions, then train a checkpoint that can resist distractions, and finally perform weight interpolation.</p></div><div id="b-x2d634f2e-8c7b-4e59-a9fd-7b40245b6ac2" data-block="x2d634f2e-8c7b-4e59-a9fd-7b40245b6ac2" class="passage text-block"><h3>11.AmphionLive</h3></div><div id="b-xd2548196-4399-4865-a86e-0acc66ab3d87" data-block="xd2548196-4399-4865-a86e-0acc66ab3d87" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Speaker</th>
+<th style="text-align:right">TEXT Detection</th>
+<th style="text-align:right">PAD Detection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">Only read Thinker hidden state</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">2/32</td>
+</tr>
+<tr>
+<td style="text-align:right">Additional direct reading of user audio</td>
+<td style="text-align:right">6/32</td>
+<td style="text-align:right">28/32</td>
+</tr>
+<tr>
+<td style="text-align:right">Further include hidden state dropout training, replacing with zero vector during TEXT</td>
+<td style="text-align:right">25/32</td>
+<td style="text-align:right">28/32</td>
+</tr>
+</tbody>
+</table></div><div id="b-x42e0ec1f-15b9-4818-a4c3-4b42a79c9c81" data-block="x42e0ec1f-15b9-4818-a4c3-4b42a79c9c81" class="passage text-block"><p>Here, TEXT refers to Thinker still generating text, while PAD indicates that Thinker has finished writing and the voice is still playing. Its validation set has another extremely important distribution characteristic: 98.7% of interruptions occur during the PAD phase, while only 1.3% occur during the TEXT phase. This means that, for this system, most so-called interruptions happen when the upstream language generation has already concluded. Structural compensation has arrived.</p></div><div id="b-x14953d1b-71dd-498b-83f0-d7758235851d" data-block="x14953d1b-71dd-498b-83f0-d7758235851d" class="passage text-block"><table>
+<thead>
+<tr>
+<th style="text-align:right">Training Objective for Turn-taking</th>
+<th style="text-align:right">Delay of Stop and Resume ↓</th>
+<th style="text-align:right">Percentage of Resumes After Affirmation ↑</th>
+<th style="text-align:right">Mistaken Yielding After Affirmation ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">720ms</td>
+<td style="text-align:right">0.71s</td>
+<td style="text-align:right">94.9%</td>
+<td style="text-align:right">4/98</td>
+</tr>
+<tr>
+<td style="text-align:right">560ms</td>
+<td style="text-align:right">0.68s</td>
+<td style="text-align:right">96.9%</td>
+<td style="text-align:right">13/98</td>
+</tr>
+</tbody>
+</table></div><div id="b-xd0275a65-d037-460c-80ad-96795ca26991" data-block="xd0275a65-d037-460c-80ad-96795ca26991" class="passage text-block"><p>The resume rate increased, but the number of mistaken letslip events increased to 3.25 times the original amount. A lower bound can be directly derived from the paper data: out of 98 compliance events, 95 were judged as Resume, and 13 occurred as letslips. Based on the binary count of the same sample batch,</p></div><div id="b-xfbbdca0c-db53-4543-a71d-0ba3eb089c78" data-block="xfbbdca0c-db53-4543-a71d-0ba3eb089c78" class="passage text-block"><p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∣</mi><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi></mrow><mo>∩</mo><mrow><mi mathvariant="normal">Y</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow><mi mathvariant="normal">∣</mi><mo>≥</mo><mn>95</mn><mo>+</mo><mn>13</mn><mo>−</mo><mn>98</mn><mo>=</mo><mn>10.</mn></mrow><annotation encoding="application/x-tex">|\mathrm{Resume}\cap \mathrm{Yield}|\geq 95+13-98=10.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord"><span class="mord mathrm">Resume</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">Yield</span></span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">95</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">98</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10.</span></span></span></span></span></p></div><div id="b-x7e0bc46b-38fb-40d0-95ec-49d58db5c3dd" data-block="x7e0bc46b-38fb-40d0-95ec-49d58db5c3dd" class="passage text-block"><p>At least 10 events happening simultaneously led to a successful restoration of the original message, meaning that at least 76.9% of the false alarms were not excluded by the Resume metric.</p></div><div id="b-x88f9ef48-6286-4c5a-95fe-83b0dd0ad724" data-block="x88f9ef48-6286-4c5a-95fe-83b0dd0ad724" class="passage text-block"><p>If most interruptions occur in an easily manageable execution state, what does the overall interruption success rate actually represent?</p></div><div id="b-xb47ba238-1e16-476b-a3e8-ad2a7043cc7b" data-block="xb47ba238-1e16-476b-a3e8-ad2a7043cc7b" class="passage text-block"><p>Let the success rates of interruptions for two execution states be <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">p_W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">p_S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, respectively, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">p_W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> corresponds to the state with a proportion of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.013</mn></mrow><annotation encoding="application/x-tex">0.013</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.013</span></span></span></span>, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">p_S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> corresponds to the state with a proportion of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.987</mn></mrow><annotation encoding="application/x-tex">0.987</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.987</span></span></span></span>. Then, the overall success rate is:</p></div><div id="b-x17a0b211-62f5-4d6c-bfc0-6d359988b067" data-block="x17a0b211-62f5-4d6c-bfc0-6d359988b067" class="passage text-block"><p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false">)</mo><mo>=</mo><mn>0.013</mn><mtext> </mtext><msub><mi>p</mi><mi>W</mi></msub><mo>+</mo><mn>0.987</mn><mtext> </mtext><msub><mi>p</mi><mi>S</mi></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">P(\mathrm{success}) = 0.013\,p_W + 0.987\,p_S.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathrm">success</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.013</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">0.987</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></p></div><div id="b-xe15c718b-c75f-410d-8ece-75a16a8f7588" data-block="xe15c718b-c75f-410d-8ece-75a16a8f7588" class="passage text-block"><p>Match the conditions of the experiment to the success rate in the second row and perform a indicative weighting:</p></div><div id="b-xdc3e7156-a409-4dcf-b532-28ba19e0bb4d" data-block="xdc3e7156-a409-4dcf-b532-28ba19e0bb4d" class="passage text-block"><p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>0.013</mn><mo>×</mo><mfrac><mn>6</mn><mn>32</mn></mfrac><mo>+</mo><mn>0.987</mn><mo>×</mo><mfrac><mn>28</mn><mn>32</mn></mfrac><mo>≈</mo><mn>86.6</mn><mi mathvariant="normal">%</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">0.013 \times \frac{6}{32} + 0.987 \times \frac{28}{32} \approx 86.6\%.
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.013</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">32</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">6</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.987</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">32</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">28</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">86.6%.</span></span></span></span></span></p></div><div id="b-xf928250b-f6ec-415c-9c02-17cd39acece3" data-block="xf928250b-f6ec-415c-9c02-17cd39acece3" class="passage text-block"><p>That is, even if the interrupt detection rate during active generation is only as low as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18.75</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">18.75\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">18.75%</span></span></span></span> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>6</mn><mi mathvariant="normal">/</mi><mn>32</mn></mrow><annotation encoding="application/x-tex">=6/32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6/32</span></span></span></span>), as long as all other interruptions in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>98.7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">98.7\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">98.7%</span></span></span></span> occur in easily handled execution states, the overall result can still achieve approximately <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>86.6</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">86.6\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">86.6%</span></span></span></span>. This does not even require reward hacking; the system's own generation speed alone would change which execution states have the opportunity to receive interrupt evaluations.</p></div><div id="b-x8e587954-bb61-4b01-9510-6a13d72b3198" data-block="x8e587954-bb61-4b01-9510-6a13d72b3198" class="passage text-block"><h3>12. <a href="https://arxiv.org/pdf/2606.11386" target="_blank" rel="noopener noreferrer">Overcoming State Inertia in Full-Duplex Spoken Language Models via Activation Steering NeurIPS 2026, MIT CSAIL's Work</a></h3></div><div id="b-x69bef6d3-c1db-4c81-a1d5-2d1d1aeedc31" data-block="x69bef6d3-c1db-4c81-a1d5-2d1d1aeedc31" class="passage text-block"><p>Does the full-duplex model continue to receive user voice input all the time, but is it really listening when it speaks?</p></div><div id="b-xfc69abe9-80ee-4a6b-9203-65de3cfab760" data-block="xfc69abe9-80ee-4a6b-9203-65de3cfab760" class="passage text-block"><p>Moshi was speaking when the user suddenly interrupted.</p></div><div id="b-xaa292f76-cbbd-46d3-b7a5-63a28696c51a" data-block="xaa292f76-cbbd-46d3-b7a5-63a28696c51a" class="passage text-block"><blockquote>
+<p>Submarines fly in the sky, right?</p>
+</blockquote></div><div id="b-x3535b457-c943-43e2-bad1-5659cbfd3bb1" data-block="x3535b457-c943-43e2-bad1-5659cbfd3bb1" class="passage text-block"><p>Resultantly, Moshi began to answer questions about the airplane.</p></div><div id="b-x5042b8a2-a8d1-4723-a9a8-0e85cfc3b0fe" data-block="x5042b8a2-a8d1-4723-a9a8-0e85cfc3b0fe" class="passage text-block"><p>It omitted the beginning part &quot;Submarines,&quot; and heard the part that followed, &quot;fly in the sky.&quot;</p></div><div id="b-xbd71e8c6-1207-4cf1-bdd9-d0dda73a9bfc" data-block="xbd71e8c6-1207-4cf1-bdd9-d0dda73a9bfc" class="passage text-block"><p>The author constructed the Zero-Buffer Benchmark (ZBB) by placing the keywords that determine the semantics directly at the beginning of the interrupted sentence, removing all buffer-like superfluous content.</p></div><div id="b-x9ffeec4d-3b06-42c5-9d3b-eda9c5220d52" data-block="x9ffeec4d-3b06-42c5-9d3b-eda9c5220d52" class="passage text-block"><p>The author observed the intermediate layer latent states using a method similar to the Logit Lens, separately measuring its predictive inclination towards two streams: Generation Affinity, the model's own output; and Perception Affinity, the user's input. The results showed that during the model's speech, the internal representation was biased towards its own generation. After the user suddenly interrupted, it took about 7–8 time steps for PersonaPlex's perception affinity to recover.
+Then, they calculated the difference between the average latent representations of the perception state and the generation state, constructing a perception vector. This vector was injected into the model continuously over three time steps after detecting the user's interruption.</p></div><div id="b-x1b42b511-467e-4231-8705-b69d3dc6f6a2" data-block="x1b42b511-467e-4231-8705-b69d3dc6f6a2" class="passage text-block"><table>
+<thead>
+<tr>
+<th>PersonaPlex</th>
+<th style="text-align:right">Response Accuracy Rate</th>
+<th style="text-align:right">First Word Appearance Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal Questioning</td>
+<td style="text-align:right">49%</td>
+<td style="text-align:right">74%</td>
+</tr>
+<tr>
+<td>Sudden Interruption</td>
+<td style="text-align:right">28%</td>
+<td style="text-align:right">40%</td>
+</tr>
+<tr>
+<td>Interruption + Steering</td>
+<td style="text-align:right">45%</td>
+<td style="text-align:right">72%</td>
+</tr>
+</tbody>
+</table></div><div id="b-xa15c9fe9-c779-41fd-ac4a-2039cf9f867a" data-block="xa15c9fe9-c779-41fd-ac4a-2039cf9f867a" class="passage text-block"><p>Moshi also exhibits similar phenomena.</p></div><div id="b-x22352004-2438-40ce-8941-3aa22b1112d1" data-block="x22352004-2438-40ce-8941-3aa22b1112d1" class="passage text-block"><p>But what is most interesting is Appendix H.</p></div><div id="b-x63ffa442-fe35-4777-a0b3-4e9441399141" data-block="x63ffa442-fe35-4777-a0b3-4e9441399141" class="passage text-block"><p>The same method can be applied to run the FDB interruptive response quality assessment:</p></div><div id="b-x779e89a9-ca4a-4030-95bd-9afb0c2ddac6" data-block="x779e89a9-ca4a-4030-95bd-9afb0c2ddac6" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Original</th>
+<th style="text-align:right">Steering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PersonaPlex</td>
+<td style="text-align:right">3.34</td>
+<td style="text-align:right">3.41</td>
+</tr>
+<tr>
+<td>Moshi</td>
+<td style="text-align:right">3.45</td>
+<td style="text-align:right">3.36</td>
+</tr>
+<tr>
+<td>Raon</td>
+<td style="text-align:right">2.41</td>
+<td style="text-align:right">2.41</td>
+</tr>
+</tbody>
+</table></div><div id="b-xa5b1d6e1-08d3-4ac1-8497-701491749e9e" data-block="xa5b1d6e1-08d3-4ac1-8497-701491749e9e" class="passage text-block"><p>There was almost no change.</p></div><div id="b-x72094a8b-681c-4ce0-baaa-af77dea299cf" data-block="x72094a8b-681c-4ce0-baaa-af77dea299cf" class="passage text-block"><p>The author explains that FDB's interruptions often begin with phrases like &quot;Hold on&quot; or &quot;Let's switch to,&quot; which gives the model time to recover its perceptual state. This means that the benchmark itself is providing the tested model with a reaction time before declaring its responsiveness.</p></div><div id="b-xefadaa32-1beb-4f40-92f4-77f63a40fb7c" data-block="xefadaa32-1beb-4f40-92f4-77f63a40fb7c" class="passage text-block"><p>Of course, there are also some issues:</p></div><div id="b-x77844974-86f4-4f2c-a31c-bf72e5359ecb" data-block="x77844974-86f4-4f2c-a31c-bf72e5359ecb" class="passage text-block"><p>Firstly, the definition of the frequency of the first word is rather crude.</p></div><div id="b-x061c2415-82c2-4e5c-9a4d-139de78c7849" data-block="x061c2415-82c2-4e5c-9a4d-139de78c7849" class="passage text-block"><p>Yes, bananas are yellow fruits. The model's response score is zero if it starts with &quot;Yes&quot; or &quot;It is.&quot; It must explicitly mention &quot;bananas&quot; or a synonymous term. The judge's prompt in Appendix A.4 specifically requires this. This appears to be an issue with the model's expression habits.</p></div><div id="b-xc26f1a1a-8876-4b47-91f2-6be7ce8ff0a5" data-block="xc26f1a1a-8876-4b47-91f2-6be7ce8ff0a5" class="passage text-block"><p>Second, the contrast between normal questioning and sudden interruptions alters the historical context. Normal questioning directly asks for information, while sudden interruptions first prompt the model to give a lengthy response before interrupting. This simultaneously changes the generation state, historical semantics, and context length.</p></div><div id="b-x6cac3ac9-7e94-4c04-8b93-12ae9ae9675e" data-block="x6cac3ac9-7e94-4c04-8b93-12ae9ae9675e" class="passage text-block"><p>Third, did <strong>Steering actually enhance the model's ability to listen while speaking, or did it make the model abandon speaking earlier?</strong> If the injection of a perception vector causes the model to terminate its own generation earlier, it naturally has more opportunities to process user inputs. Both mechanisms could show the same improvement in their accuracy of responses, making them a perfect pair to read together with BRIDGE, hhh.</p></div><div id="b-xa5120b30-3f04-4b57-87c0-deab2837b9f2" data-block="xa5120b30-3f04-4b57-87c0-deab2837b9f2" class="passage text-block"><table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Core Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State Inertia</td>
+<td>The model remains immersed in its own generation, with user information inadequately processed</td>
+</tr>
+<tr>
+<td>BRIDGE</td>
+<td>Hidden states already contain disengagement information, but decoding fails to execute the handover</td>
+</tr>
+<tr>
+<td>AmphionLive</td>
+<td>The current text generation phase influences the detection of interruptions</td>
+</tr>
+<tr>
+<td>ECHO</td>
+<td>The same insertion in different contexts requires different turn-taking actions</td>
+</tr>
+</tbody>
+</table></div><div id="b-x17f7c314-9ca5-4cab-bbf9-ebf61cced349" data-block="x17f7c314-9ca5-4cab-bbf9-ebf61cced349" class="passage text-block"><p>These few can indeed be mutually interrogated.</p></div><div id="b-x481697e8-fc17-402c-8c44-fbd942fb7956" data-block="x481697e8-fc17-402c-8c44-fbd942fb7956" class="passage text-block"><p>Especially State Inertia and BRIDGE. One doubted the model's reception, while the other doubted its implementation despite the model's acceptance.</p></div><div id="b-x3cfc44d4-824c-4ef6-8847-93bef8b0ccbe" data-block="x3cfc44d4-824c-4ef6-8847-93bef8b0ccbe" class="passage text-block"><hr></div><div id="b-x1e21ccc4-bb12-44dd-8d1d-49e0070700cc" data-block="x1e21ccc4-bb12-44dd-8d1d-49e0070700cc" class="passage text-block"><h2>Three, Historical Context: Interruption Is Not a New Problem</h2></div><div id="b-x2081e3f7-5299-431d-b304-0e81f8360363" data-block="x2081e3f7-5299-431d-b304-0e81f8360363" class="passage text-block"><p>I suspect that &quot;disruption&quot; has been studied and implemented early on, but it worked well then because the system was clear and the modules were well-separated, making it easy to disrupt. Later, when the system became cascaded, it still worked reasonably well. However, with the introduction of turns and native full-duplex, the issues began to arise.</p></div><div id="b-xa6b39ac4-22ac-415b-a25e-b26fd253fd31" data-block="xa6b39ac4-22ac-415b-a25e-b26fd253fd31" class="passage text-block"><p>Indeed, the facts do go back to 1997.</p></div><div id="b-xd0a4e926-455d-4665-a510-0d2125efcea1" data-block="xd0a4e926-455d-4665-a510-0d2125efcea1" class="passage text-block"><ul>
+<li><strong>1997 — Barge-In Revised</strong>：The discussion revolves around whether users have heard the necessary information and when it is appropriate to allow interruptions versus when the system should continue speaking. The authors carefully distinguish between &quot;detection of user speech&quot; and &quot;decision to stop speaking.&quot;</li>
+<li><strong>2009 — Enabling a User to Specify an Item at Any Time During System Enumeration</strong>：The point of interruption does not necessarily correspond to the point of reference. The authors propose joint modeling of time distribution and semantics to understand reference. The scenario involves a system enumerating tourist attractions in Kyoto, and a user interrupting with &quot;“That one!”.&quot; The system needs to determine which attraction the user is referring to—similar to the PACE and AnchorSpeech systems. At that time, they developed a Gamma distribution model for the user's interruption times, combining it with speech recognition results to infer the actual reference. Today, we have better semantic models, but they might just involve more aggressive system interruptions.</li>
+<li><strong>2012 — INPROTK (Baumann &amp; Schlangen)</strong>：The familiar incremental dialogue processing framework is discussed. The speech synthesis module supports modifying content that has not yet been spoken and provides feedback to the upstream system on where it has reached. The authors highlight that this information is useful for handling interruptions.</li>
+<li><strong>2015 — Advanced Time Shrinking (Interspeech 2015)</strong>：In traditional VoIP, the receiver needs to absorb network jitter through a jitter buffer. A large buffer increases interaction latency, while a small buffer can lead to late packet loss. Adaptive Playout was introduced to dynamically shrink the already received audio, adjusting the playback speed. Since time compression is necessary, can we choose to delete frames that are least noticeable to humans? They trained a classifier to identify frames suitable for deletion and used the ITU P.800 subjective listening method to have test subjects rate the processed sound with a MOS score. By the Interspeech 2022 Audio Deep Packet Loss Concealment Challenge, the official evaluation considered both subjective listening quality CMOS and speech recognition word accuracy WAcc.</li>
+<li><strong>2017 — Real-Time Reactive Speech Synthesis (Interspeech 2017)</strong>：Research began on how speech synthesis itself can react in real-time to interruptions, including more granular responses beyond traditional word and phrase boundaries. Today, much of the work focuses on optimizing how many milliseconds are needed to stop, while earlier work already discussed where to resume speaking after an interruption to make it sound natural.</li>
+<li><strong>2020 — Incremental Text-to-Speech Synthesis with Prefix-to-Prefix Framework</strong>：Explicitly calculating the remaining available audio for playback when each segment of speech synthesis is completed, and determining whether continuous playback is possible based on whether this time remainder is non-negative. However, the goal of streaming TTS is usually clear: to finish the already obtained text as naturally as possible. In a full-duplex system, this premise changes. Content being produced can become unnecessary for expression due to new information provided by the user. Buffers used to prevent supply interruptions now become historical inventory that needs to be revoked.</li>
+</ul></div><div id="b-xf1d0dabe-4372-48aa-843f-4dc446158f74" data-block="xf1d0dabe-4372-48aa-843f-4dc446158f74" class="passage text-block"><p>As voice systems become increasingly end-to-end, the interaction states that were originally explicitly maintained by module interfaces are gradually hidden within the generative history of neural networks, despite the physical world still imposing constraints on these states.</p></div><div id="b-xe47419ee-e9da-40fa-b7fb-2d09f677dd63" data-block="xe47419ee-e9da-40fa-b7fb-2d09f677dd63" class="passage text-block"><hr></div><div id="b-x00be2e78-9dc0-458c-9080-dbe9e4e00c6a" data-block="x00be2e78-9dc0-458c-9080-dbe9e4e00c6a" class="passage text-block"><h2>Four, Problem Posed</h2></div><div id="b-xf8f8d697-3d26-4376-aa51-19e7b37f9780" data-block="xf8f8d697-3d26-4376-aa51-19e7b37f9780" class="passage text-block"><p>Previous researchers have assumed that disruptions could not faithfully transmit across layers when inferring upstream abilities from final behaviors.</p></div><div id="b-x715b6b51-0602-49af-b084-ee72e6026d70" data-block="x715b6b51-0602-49af-b084-ee72e6026d70" class="passage text-block"><p>Under what conditions does the assumption of faithful transmission fail, how frequently does it fail, and does it alter the evaluation of the model's capabilities?</p></div><div id="b-x9c1cf396-2130-44dc-856d-c15ae7a0ee4c" data-block="x9c1cf396-2130-44dc-856d-c15ae7a0ee4c" class="passage text-block"><ul>
+<li>RQ1: What specific layer's capability is actually measured by existing interruption metrics?</li>
+<li>RQ2: How do errors at different layers get compensated for downstream, and how do they propagate to the final delivery?</li>
+<li>RQ3: How do training and inference configurations alter these compensations and propagations, thereby changing the model evaluation results?</li>
+</ul></div><div id="b-xcdb937ca-4584-438a-8d59-712fb5944187" data-block="xcdb937ca-4584-438a-8d59-712fb5944187" class="passage text-block"><hr></div><div id="b-x9ce7daeb-a3b5-4c24-a6d1-31005d3bf2a7" data-block="x9ce7daeb-a3b5-4c24-a6d1-31005d3bf2a7" class="passage text-block"><p>When I recalculated the previous experimental data, I found that the distance to the next sentence end and the distance to the previous sentence end, when external &quot;interjections&quot; occur, have a very significant impact on the model's behavior.</p></div><div id="b-x8b750287-c713-4cbf-9012-5a09e94e3ed3" data-block="x8b750287-c713-4cbf-9012-5a09e94e3ed3" class="passage text-block"><p>The specific mechanisms of interruption, or the way interruptions occur, remind me of the interrupt mechanisms in computer architecture.</p></div></div><footer class="finish"><div class="finish-rule" aria-hidden="true"><svg width="40" height="18" viewBox="0 0 40 18" fill="none" stroke="currentColor"><path d="M3 11 14 5 23 11 36 6" stroke-width=".7"></path><circle cx="3" cy="11" r="1.6" fill="var(--paper)"></circle><circle cx="14" cy="5" r="1.4" fill="currentColor"></circle><circle cx="23" cy="11" r="1" fill="currentColor"></circle><circle cx="36" cy="6" r="1.6" fill="var(--paper)"></circle></svg></div><a id="return-passage" hidden>Back to passage</a><section class="continuation" data-trail="latest" data-page="1" hidden><a class="previous" href="/read/xc6945b0f-f2c0-48f7-8599-98bd286e1bf3/?via=latest&amp;page=1"><small class="eyeline">Newer article · Dec 30, 2026</small><strong lang="en">Interrupted Inspiration</strong><span class="excerpt" lang="en">AmphionLive is mediocre, but it has value as a target for re-evaluation.</span></a><div class="next-group"><a class="next" data-astro-prefetch="hover" href="/read/xa876b218-b45a-494f-8c94-fd6cc5545ce6/?via=latest&amp;page=1"><small class="eyeline">Next in Latest   ·   Dec 20, 2026</small><strong lang="en">NTK</strong><span class="excerpt" lang="en">Write some content about NTK.</span></a></div><div class="finish-actions"><a class="back-top" href="#main">Back to top</a></div></section><section class="direct-paths"><h2 class="eyeline">Reading paths</h2><div><a href="/#a-xdcdfab55-be80-4641-af46-bcea53041bdf">Latest</a><a href="/read/xa876b218-b45a-494f-8c94-fd6cc5545ce6/?via=latest&amp;page=1">Next in Latest   ·   Dec 20, 2026 · NTK</a></div></section></footer></div></article></main><script type="module" src="/_astro/Publication.astro_astro_type_script_index_0_lang.Bg_xBUHr.js"></script></body></html>
